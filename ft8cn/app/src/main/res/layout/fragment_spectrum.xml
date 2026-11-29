@@ -7,7 +7,7 @@
 
     </data>
 
-    <!-- 한국어판(0.93-kr5): 맨 위에서 일렁이던 세로 막대그래프(ColumnarView)를 없애고,
+    <!-- 한국어판: 맨 위에서 일렁이던 세로 막대그래프(ColumnarView)를 없애고,
          눈금선 바로 아래부터 워터폴이 화면 아래까지 꽉 차게 했다. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/frameLayout3"

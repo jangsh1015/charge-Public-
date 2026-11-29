@@ -69,7 +69,7 @@ public class FT8TransmitSignal {
     public MutableLiveData<String> mutableIntervalCQStatus = new MutableLiveData<>();
 
     //********************************************
-    //한국어판(0.93-kr3): 무응답으로 중단된 콜사인의 자동 재호출 방지
+    //한국어판: 무응답으로 중단된 콜사인의 자동 재호출 방지
     //  - '무응답 N회 중단'(GeneralVariables.noReplyLimit)으로 호출이 중단되면
     //    그 콜사인(대문자)을 아래 맵에 넣고 30분 동안 추적 자동 호출에서 제외한다.
     //  - 화면에서 직접 터치해 부르거나 상대가 먼저 나를 부르면 기록과 관계없이 응답하고,
@@ -80,7 +80,7 @@ public class FT8TransmitSignal {
             = new ConcurrentHashMap<>();//콜사인(대문자) -> 만료 시각(ms)
 
     //********************************************
-    //한국어판(0.93-kr5): 같은 상대에게 같은 단계의 메시지를 끝없이 되풀이하지 않게 하는 안전장치
+    //한국어판: 같은 상대에게 같은 단계의 메시지를 끝없이 되풀이하지 않게 하는 안전장치
     //  - 무응답 제한이 어떤 경로로든 동작하지 못하는 경우(상대가 리포트를 되풀이하는 등)에도
     //    같은 콜사인·같은 단계의 메시지를 '무응답 N회 중단' 횟수만큼 보내면 자동 호출을 멈추고
     //    CQ/대기로 돌아간다.
@@ -89,7 +89,7 @@ public class FT8TransmitSignal {
     private int repeatedTxCount = 0;//같은 상대·같은 단계로 보낸 횟수
     private static final int REPEAT_LIMIT_WHEN_IGNORED = 20;//무응답 제한이 '무시(0)'일 때의 상한
 
-    //한국어판(0.93-kr5): 상대가 RR73/RRR/73으로 교신을 끝냈을 때,
+    //한국어판: 상대가 RR73/RRR/73으로 교신을 끝냈을 때,
     //  리포트를 더 보내지 않고 73을 한 번만 보낸 뒤 CQ로 돌아가기 위한 표시
     private boolean qsoCompleteAfterTransmit = false;
 
@@ -161,7 +161,7 @@ public class FT8TransmitSignal {
             public void doHeartBeatTimer(long utc) {
                 //1초마다 간헐 CQ 남은 시간 표시를 갱신한다
                 updateIntervalCQStatus();
-                //한국어판(0.93-kr3): 30분이 지난 무응답 쿨다운 기록을 정리한다
+                //한국어판: 30분이 지난 무응답 쿨다운 기록을 정리한다
                 cleanupNoReplyCooldown();
             }
 
@@ -229,7 +229,7 @@ public class FT8TransmitSignal {
         if (!activated) {
             return;
         }
-        //한국어판(0.93-kr5): 같은 상대에게 같은 단계의 메시지를 되풀이하고 있지 않은지 먼저 확인한다.
+        //한국어판: 같은 상대에게 같은 단계의 메시지를 되풀이하고 있지 않은지 먼저 확인한다.
         //  (되풀이 한도를 넘었으면 이번 송신을 하지 않고 CQ/대기로 돌아간다)
         if (isSameMessageRepeatLimitReached()) {
             return;
@@ -261,7 +261,7 @@ public class FT8TransmitSignal {
             , int functionOrder, String toMaidenheadGrid) {
 
         messageStartTime = 0;//复位起始的时间
-        //한국어판(0.93-kr5): 새 목표·새 단계를 잡았으면 '73 한 번 보내고 끝내기' 표시를 지운다
+        //한국어판: 새 목표·새 단계를 잡았으면 '73 한 번 보내고 끝내기' 표시를 지운다
         qsoCompleteAfterTransmit = false;
 
         Log.d(TAG, "准备发射数据...");
@@ -270,7 +270,7 @@ public class FT8TransmitSignal {
         } else {
             this.toMaidenheadGrid = "";
         }
-        //한국어판(0.93-kr3): 직접 터치해 부르거나 상대가 먼저 불러 응답하는 경우에는
+        //한국어판: 직접 터치해 부르거나 상대가 먼저 불러 응답하는 경우에는
         //  무응답 쿨다운과 관계없이 정상적으로 부르고, 그 콜사인의 쿨다운은 지운다.
         clearNoReplyCooldown(transmitCallsign.callsign);
 
@@ -536,7 +536,7 @@ public class FT8TransmitSignal {
             audioTrack.release();
             audioTrack = null;
         }
-        //한국어판(0.93-kr5): 상대가 이미 RR73/73으로 교신을 끝냈으면 73을 한 번 보낸 것으로 마치고
+        //한국어판: 상대가 이미 RR73/73으로 교신을 끝냈으면 73을 한 번 보낸 것으로 마치고
         //  CQ/대기로 돌아간다(리포트를 다시 보내며 끝없이 부르지 않게).
         if (qsoCompleteAfterTransmit) {
             qsoCompleteAfterTransmit = false;
@@ -549,7 +549,7 @@ public class FT8TransmitSignal {
     }
 
     /**
-     * 한국어판(0.93-kr5): 같은 상대에게 같은 단계의 메시지를 계속 보내고 있는지 확인한다.
+     * 한국어판: 같은 상대에게 같은 단계의 메시지를 계속 보내고 있는지 확인한다.
      * 무응답 제한이 어떤 이유로든 동작하지 못해도(상대가 리포트를 되풀이하는 등),
      * 설정한 '무응답 N회 중단' 횟수만큼 같은 메시지를 보내면 호출을 멈춘다.
      *
@@ -826,11 +826,11 @@ public class FT8TransmitSignal {
             Ft8Message msg = messages.get(i);
             if (isExcludeMessage(msg)) continue;//检查是不是属于排除的消息：
             //if ((msg.getCallsignTo().equals(GeneralVariables.myCallsign)
-            //한국어판(0.93-kr5): 73/RR73/RRR은 교신을 끝낸 인사이므로, 여기에 리포트로 답하지 않는다.
+            //한국어판: 73/RR73/RRR은 교신을 끝낸 인사이므로, 여기에 리포트로 답하지 않는다.
             //  (그대로 두면 상대의 RR73을 받을 때마다 리포트를 다시 보내 끝없이 부르게 된다)
             if ((GeneralVariables.checkIsMyCallsign(msg.getCallsignTo())
                     && !GeneralVariables.checkFun4_5(msg.extraInfo))) {//cq我、73/RR73/RRR이 아닌 응답
-                //한국어판(0.93-kr7): CQ 대기 중에 나를 부른 국을 찾았으면,
+                //한국어판: CQ 대기 중에 나를 부른 국을 찾았으면,
                 //  이전 교신의 신호 기록을 먼저 비우고, 곧바로 그 국을 목표로 잡아
                 //  다음 기회에 응답이 나가게 한다(예전에는 기록이 남아 단계가 엇갈렸다).
                 resetTargetReport();
@@ -876,7 +876,7 @@ public class FT8TransmitSignal {
                     && !GeneralVariables.checkIsMyCallsign(msg.callsignFrom))) {//不是我自己
                     //&& !msg.callsignFrom.equals(GeneralVariables.myCallsign))) {//不是我自己
 
-                //한국어판(0.93-kr3): 무응답으로 중단됐던 국이라도 30분 안에 새 CQ를 내면
+                //한국어판: 무응답으로 중단됐던 국이라도 30분 안에 새 CQ를 내면
                 //  자동으로 다시 부르지 않고 건너뛰어 다른 CQ 국을 찾는다.
                 if (isNoReplyCoolingDown(msg.getCallsignFrom())) {
                     continue;
@@ -963,7 +963,7 @@ public class FT8TransmitSignal {
 
 
         int newOrder = checkFunctionOrdFromMessages(messages);//检查消息中对方回复的消息序号，-1为没有收到
-        //한국어판(0.93-kr5): 응답이 와도 단계가 앞으로 나아가지 않으면(같은 리포트를 되풀이하는 등)
+        //한국어판: 응답이 와도 단계가 앞으로 나아가지 않으면(같은 리포트를 되풀이하는 등)
         //  무응답으로 센다. 예전에는 어떤 응답이든 횟수를 0으로 되돌려, 같은 단계를 끝없이 되풀이할 수 있었다.
         boolean noProgress = false;
         if (newOrder != -1) {//如果有消息序号，说明有回应
@@ -979,7 +979,7 @@ public class FT8TransmitSignal {
         updateQSlRecordList(newOrder, toCallsign);
 
 
-        //한국어판(0.93-kr5): 상대가 RR73/RRR(4)로 교신을 끝냈으면 리포트를 더 보내지 않는다.
+        //한국어판: 상대가 RR73/RRR(4)로 교신을 끝냈으면 리포트를 더 보내지 않는다.
         //  예전에는 RR73을 받으면 5단계(73)로 넘어가기만 해서, 상태가 어긋나면
         //  R-11 같은 리포트를 끝없이 되풀이했다. 이제는 73을 한 번만 보내고 CQ로 돌아간다.
         if (newOrder == 4) {
@@ -997,7 +997,7 @@ public class FT8TransmitSignal {
             return;
         }
 
-        //한국어판(0.93-kr5): 같은 리포트를 되풀이하는 응답이 '무응답 N회'를 넘으면 여기서 멈춘다
+        //한국어판: 같은 리포트를 되풀이하는 응답이 '무응답 N회'를 넘으면 여기서 멈춘다
         if (noProgress && handleNoReplyLimitReached(messages)) {
             return;
         }
@@ -1005,7 +1005,7 @@ public class FT8TransmitSignal {
         // 判断通联成功：对方回73（5）||我是73（5），且对方没回（-1）
         // 或者我是RR73(4),且已经达到无回应阈值，且有无回应限制
         // 或我是RR73(4),且对方开始呼叫别人了,解决RR73卡死的问题
-        //한국어판(0.93-kr7): '교신 완료'와 '대상을 포기함'을 나눠 본다.
+        //한국어판: '교신 완료'와 '대상을 포기함'을 나눠 본다.
         //  - 교신 완료(73/RR73 응답): 그대로 CQ로 돌아간다.
         //  - 포기: RR73 단계에서도 설정한 무응답 횟수에 이르면 멈추고, 그 국은 30분간 자동 재호출에서 뺀다.
         //    예전에는 RR73 단계만 횟수를 2배로 기다려, '무응답 3회'로 맞춰 두어도 6~7번 더 부르는 일이 있었다.
@@ -1020,7 +1020,7 @@ public class FT8TransmitSignal {
         if (qsoFinished || targetGaveUp) {
             if (targetGaveUp && !qsoFinished && toCallsign != null
                     && !"CQ".equals(toCallsign.callsign)) {
-                startNoReplyCooldown(toCallsign.callsign);//한국어판(0.93-kr7): 포기한 국은 30분간 자동 재호출 제외
+                startNoReplyCooldown(toCallsign.callsign);//한국어판: 포기한 국은 30분간 자동 재호출 제외
             }
             //进入到CQ状态
             resetToCQ();
@@ -1036,7 +1036,7 @@ public class FT8TransmitSignal {
         if (newOrder != -1) {//说明收到消息，且未完成通联
             //原来是newOrder == 1，但有的时候，对方直接给信号报告，也就是消息2.
             if (newOrder == 1 || newOrder == 2) {//说明是别人第一次回复我
-                //한국어판(0.93-kr5): generateFun() 이 무응답 횟수를 0으로 지우므로,
+                //한국어판: generateFun() 이 무응답 횟수를 0으로 지우므로,
                 //  제자리걸음 응답일 때는 지운 횟수를 되살린다
                 int noReplyCountBackup = GeneralVariables.noReplyCount;
                 resetTargetReport();//把信号报告复位一下
@@ -1069,7 +1069,7 @@ public class FT8TransmitSignal {
 
 
         //到此位置，说明没有回应，错误次数要加1,弱信号检测不记无回应
-        //한국어판(0.93-kr7): 이 슬롯에 보통 신호(1차 디코드)가 하나라도 있었으면 무응답으로 센다.
+        //한국어판: 이 슬롯에 보통 신호(1차 디코드)가 하나라도 있었으면 무응답으로 센다.
         //  예전에는 목록의 첫 메시지 하나만 보고 약한 신호라고 건너뛰어, 무응답 횟수가 모자라
         //  설정한 횟수(예: 3회)보다 더 부르는 일이 있었다.
         boolean decodedStrongSignal = false;
@@ -1083,13 +1083,13 @@ public class FT8TransmitSignal {
             GeneralVariables.noReplyCount++;
         }
         //如果超出无反应限定值，复位到CQ状态
-        //한국어판(0.93-kr5): 무응답 한도 처리를 한 곳으로 모았다(제자리걸음 응답에서도 같은 규칙을 쓴다)
+        //한국어판: 무응답 한도 처리를 한 곳으로 모았다(제자리걸음 응답에서도 같은 규칙을 쓴다)
         handleNoReplyLimitReached(messages);
 
     }
 
     /**
-     * 한국어판(0.93-kr5): 무응답 횟수가 설정한 '무응답 N회 중단'에 이르렀으면
+     * 한국어판: 무응답 횟수가 설정한 '무응답 N회 중단'에 이르렀으면
      * 자동 호출을 멈추고 CQ(또는 새 목표)로 돌아간다.
      *
      * @param messages 이번에 디코드된 메시지 목록
@@ -1100,11 +1100,11 @@ public class FT8TransmitSignal {
                 && GeneralVariables.noReplyCount >= GeneralVariables.noReplyLimit)) {
             return false;
         }
-        //한국어판(0.93-kr3): 무응답으로 호출이 중단된 국은 30분 동안 자동 재호출에서 뺀다.
+        //한국어판: 무응답으로 호출이 중단된 국은 30분 동안 자동 재호출에서 뺀다.
         if (toCallsign != null) {
             startNoReplyCooldown(toCallsign.callsign);
         }
-        //한국어판(0.93-kr7): 새 목표가 없으면 확실히 CQ(대기)로 돌아간다.
+        //한국어판: 새 목표가 없으면 확실히 CQ(대기)로 돌아간다.
         //  resetToCQ() 로 신호 기록과 간헐 CQ 상태까지 함께 정리하고, 화면에도 알린다.
         if (!getNewTargetCallsign(messages)) {//检查关注列表中的CQ消息，如果有新的目标，返回TRUE;
             resetToCQ();
@@ -1137,7 +1137,7 @@ public class FT8TransmitSignal {
             if (!ft8Message.checkIsCQ()) {
                 continue;
             }
-            //한국어판(0.93-kr3): 무응답으로 중단된 국은 30분 동안 새 목표로 삼지 않는다.
+            //한국어판: 무응답으로 중단된 국은 30분 동안 새 목표로 삼지 않는다.
             if (isNoReplyCoolingDown(ft8Message.getCallsignFrom())) {
                 continue;
             }
@@ -1145,7 +1145,7 @@ public class FT8TransmitSignal {
             if ((!ft8Message.getCallsignFrom().equals(toCallsign.callsign)
                     && (!GeneralVariables.checkQSLCallsign(ft8Message.getCallsignFrom())))) //之前没有联通成功过
             {
-                //한국어판(0.93-kr7): 새 목표를 잡을 때는 예전 대상의 주파수·시퀀스가 남지 않도록
+                //한국어판: 새 목표를 잡을 때는 예전 대상의 주파수·시퀀스가 남지 않도록
                 //  그 CQ 메시지의 값으로 목표를 다시 만든다(예전에는 콜사인만 바뀌어 송신 위치가 엇갈렸다).
                 setTransmit(new TransmitCallsign(ft8Message.i3, ft8Message.n3
                                 , ft8Message.getCallsignFrom(), ft8Message.freq_hz
@@ -1360,7 +1360,7 @@ public class FT8TransmitSignal {
     }
 
     //=================================================================
-    // 한국어판(0.93-kr3): 무응답 콜사인 자동 재호출 방지(30분 쿨다운)
+    // 한국어판: 무응답 콜사인 자동 재호출 방지(30분 쿨다운)
     //=================================================================
 
     /**
@@ -1462,7 +1462,7 @@ public class FT8TransmitSignal {
     }
 
     /**
-     * 한국어판(0.93-kr7): 현재 송신 단계를 읽는다. 6은 CQ를 내며 응답을 기다리는 상태다.
+     * 한국어판: 현재 송신 단계를 읽는다. 6은 CQ를 내며 응답을 기다리는 상태다.
      * (딥 디코드에서 풀린 '나를 부른 국'을 자동으로 물고 들어갈지 판단할 때 쓴다)
      *
      * @return 현재 송신 단계(1~6)

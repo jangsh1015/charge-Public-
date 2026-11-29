@@ -40,7 +40,7 @@
         android:name="com.bg7yoz.ft8cn.ui.GridPskFragment"
         android:label="@string/nav_menu_title_history"
         tools:layout="@layout/fragment_grid_psk">
-        <!-- 한국어판(0.93-kr9): 디코드·호출 목록에서 '이 국의 교신 기록 보기'로 들어오면
+        <!-- 한국어판: 디코드·호출 목록에서 '이 국의 교신 기록 보기'로 들어오면
              그리드·PSK 화면 대신 그 화면의 QSO 로그 목록을 바로 연다 -->
         <argument
             android:name="showLog"

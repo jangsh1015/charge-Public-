@@ -23,7 +23,7 @@ public class OperationBand {
     private static OperationBand operationBand = null;
 
     public static long getDefaultBand() {
-        //한국어판(0.93-kr3): 기본 밴드는 40m(7.074MHz)
+        //한국어판: 기본 밴드는 40m(7.074MHz)
         return 7074000;
     }
 
@@ -126,7 +126,7 @@ public class OperationBand {
     }
     public static long getBandFreq(int index){
         if (index>bandList.size()){
-            //한국어판(0.93-kr3): 기본 밴드는 40m(7.074MHz)
+            //한국어판: 기본 밴드는 40m(7.074MHz)
             return 7074000;
         }
         return bandList.get(index).band;

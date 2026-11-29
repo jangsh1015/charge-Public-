@@ -27,7 +27,7 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/fragmentContainerView"
-            android:name="androidx.navigation.fragment.NavHostFragment"
+            android:name="com.bg7yoz.ft8cn.ui.KeepStateNavHostFragment"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             app:defaultNavHost="true"
@@ -36,7 +36,7 @@
             app:layout_constraintTop_toBottomOf="@+id/utcProgressBar"
             app:navGraph="@navigation/main_navigation" />
 
-        <!-- 한국어판(0.93-kr4): 태블릿 가로 3분할(왼쪽 스펙트럼 | 오른쪽 위 디코드·아래 호출) -->
+        <!-- 한국어판: 태블릿 가로 3분할(왼쪽 스펙트럼 | 오른쪽 위 디코드·아래 호출) -->
         <LinearLayout
             android:id="@+id/splitLayout"
             android:layout_width="0dp"
@@ -86,7 +86,7 @@
                     android:clickable="true"
                     android:focusable="false" />
 
-                <!-- 한국어판(0.93-kr9): 3분할 오른쪽 아래는 다시 호출(송신) 창 하나만 둔다.
+                <!-- 한국어판: 3분할 오른쪽 아래는 다시 호출(송신) 창 하나만 둔다.
                      QSO 로그는 아래 '그리드·PSK' 탭이 맡으므로 여기서 탭을 겹치지 않는다. -->
                 <androidx.fragment.app.FragmentContainerView
                     android:id="@+id/splitCallingContainer"
@@ -96,7 +96,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- 한국어판(0.93-kr6): 태블릿 가로 호출 탭 2분할(왼쪽 호출 창 | 오른쪽 QSO 로그) -->
+        <!-- 한국어판: 태블릿 가로 호출 탭 2분할(왼쪽 호출 창 | 오른쪽 QSO 로그) -->
         <LinearLayout
             android:id="@+id/splitCallLogLayout"
             android:layout_width="0dp"

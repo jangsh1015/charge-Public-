@@ -52,6 +52,7 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Observer;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
@@ -100,7 +101,7 @@ public class MainActivity extends AppCompatActivity {
 
     private ShareLogsProgressDialog dialog = null;//生成共享log的对话框
 
-    //한국어판(0.93-kr4): 태블릿 가로 3분할(왼쪽 스펙트럼 | 오른쪽 위 디코드·아래 호출) 패널
+    //한국어판: 태블릿 가로 3분할(왼쪽 스펙트럼 | 오른쪽 위 디코드·아래 호출) 패널
     private static final String PREF_TABLET_SPLIT = "tabletSplit";
     private static final String KEY_SPLIT_WIDTH_RATIO = "splitWidthRatio";
     private static final String KEY_SPLIT_HEIGHT_RATIO = "splitHeightRatio";
@@ -115,9 +116,9 @@ public class MainActivity extends AppCompatActivity {
     private static final float SPLIT_HEIGHT_RATIO_MIN = 0.20f;
     private static final float SPLIT_HEIGHT_RATIO_MAX = 0.80f;
 
-    //한국어판(0.93-kr6): 태블릿 가로 호출 탭 2분할(왼쪽 호출 창 | 오른쪽 QSO 로그)
+    //한국어판: 태블릿 가로 호출 탭 2분할(왼쪽 호출 창 | 오른쪽 QSO 로그)
     private static final String KEY_CALL_LOG_RATIO = "callLogRatio";
-    //한국어판(0.93-kr6): 마지막으로 보던 화면(디코드 단독 / 호출+로그 / 스펙트럼 3분할·단독)
+    //한국어판: 마지막으로 보던 화면(디코드 단독 / 호출+로그 / 스펙트럼 3분할·단독)
     private static final String KEY_LAST_MODE = "lastMode";
     private static final String FRAGMENT_TAG_SPLIT_CALL_ONLY = "splitCallOnly";
     private static final String FRAGMENT_TAG_SPLIT_LOG = "splitLog";
@@ -129,16 +130,16 @@ public class MainActivity extends AppCompatActivity {
     private static final String MODE_SPECTRUM_SPLIT = "spectrumSplit";
     private static final String MODE_SPECTRUM_ONLY = "spectrumOnly";
 
-    //한국어판(0.93-kr9): 3분할 오른쪽 아래 칸에 겹쳐 두었던 [QSO 로그] 탭을 걷어 냈다.
+    //한국어판: 3분할 오른쪽 아래 칸에 겹쳐 두었던 [QSO 로그] 탭을 걷어 냈다.
     //  QSO 로그는 하단 '그리드·PSK' 탭이 맡으므로, 3분할은 스펙트럼 | 디코드 / 호출(송신)만 보여 준다.
 
-    //한국어판(0.93-kr4): IC-705 기준 초기 설정
+    //한국어판: IC-705 기준 초기 설정
     private static final String PREF_IC705_PRESET = "ic705Preset";
     private static final String KEY_IC705_PRESET_VERSION = "version";
     private static final int IC705_PRESET_VERSION = 5;
     private static final int DEFAULT_IC705_MODEL_INDEX = 2;
     private static final int DEFAULT_NO_REPLY_LIMIT = 3;
-    //한국어판(0.93-kr9): 처음 설치 때 한 번만 넣는 내 정보·ICOM 네트워크 접속 값
+    //한국어판: 처음 설치 때 한 번만 넣는 내 정보·ICOM 네트워크 접속 값
     //  (설정에 이미 값이 있으면 손대지 않는다. 비밀번호는 공개 저장소이므로 넣지 않는다)
     private static final String DEFAULT_MY_CALLSIGN = "DS2YTO";
     private static final String DEFAULT_MY_GRID = "PM37uu";
@@ -154,7 +155,12 @@ public class MainActivity extends AppCompatActivity {
     private View splitVerticalHandle;
     private View splitHorizontalHandle;
     private View navHostContainer;
-    //한국어판(0.93-kr6): 호출 탭 2분할(왼쪽 호출 창 | 오른쪽 QSO 로그)
+    //한국어판: 전체 화면(NavHost)을 보이기 전에 그 안의 새 탭 화면을 미리 만드는 데 쓴다.
+    private NavHostFragment navHostFragment;
+    //한국어판: 탭을 프로그램으로 옮기는 동안, 지나가는 중간 목적지(디코드)로
+    //  패널을 접었다 펴지 않도록 잠깐 알림을 멈춘다.
+    private int tabSwitchTargetId = 0;
+    //한국어판: 호출 탭 2분할(왼쪽 호출 창 | 오른쪽 QSO 로그)
     private LinearLayout splitCallLogLayout;
     private View splitCallingOnlyContainer;
     private View splitLogContainer;
@@ -162,12 +168,12 @@ public class MainActivity extends AppCompatActivity {
     private float splitWidthRatio = DEFAULT_SPLIT_WIDTH_RATIO;
     private float splitHeightRatio = DEFAULT_SPLIT_HEIGHT_RATIO;
     private float callLogRatio = DEFAULT_CALL_LOG_RATIO;
-    //한국어판(0.93-kr5): 3분할을 접고 스펙트럼만 전체로 보고 있는지
+    //한국어판: 3분할을 접고 스펙트럼만 전체로 보고 있는지
     private boolean splitSpectrumOnly = false;
     private static boolean tabletSplitActive = false;
-    //한국어판(0.93-kr5): 지금 3분할 패널이 화면에 떠 있는지(단독 화면으로 볼 때는 false)
+    //한국어판: 지금 3분할 패널이 화면에 떠 있는지(단독 화면으로 볼 때는 false)
     private static boolean splitPanelVisible = false;
-    //한국어판(0.93-kr6): 지금 호출+로그 2분할이 화면에 떠 있는지
+    //한국어판: 지금 호출+로그 2분할이 화면에 떠 있는지
     private static boolean splitCallLogVisible = false;
 
 
@@ -207,6 +213,12 @@ public class MainActivity extends AppCompatActivity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 , WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         super.onCreate(savedInstanceState);
+        //한국어판: 무전기 연결·오디오에서 생기는 오류를 앱 안의 ft8cn_diag.txt 에 한 줄씩 남긴다
+        try {
+            DiagLogger.init(getApplicationContext());
+        } catch (Throwable ignored) {
+            //기록기를 못 세워도 앱은 그대로 켜져야 한다
+        }
         GeneralVariables.getInstance().setMainContext(getApplicationContext());
 
         //判断是不是简体中文
@@ -289,6 +301,7 @@ public class MainActivity extends AppCompatActivity {
         //用于Fragment的导航。
         NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.fragmentContainerView);
         assert navHostFragment != null;//断言不为空
+        this.navHostFragment = navHostFragment;
         navController = navHostFragment.getNavController();
 
         NavigationUI.setupWithNavController(binding.navView, navController);
@@ -298,9 +311,9 @@ public class MainActivity extends AppCompatActivity {
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                 //Log.e(TAG, "onNavigationItemSelected: "+item.toString() );
                 int itemId = item.getItemId();
-                //한국어판(0.93-kr5): 태블릿 가로에서도 디코드 탭은 그 화면만 전체로 연다.
+                //한국어판: 태블릿 가로에서도 디코드 탭은 그 화면만 전체로 연다.
                 //  스펙트럼 탭이 3분할을 열고, 3분할 상태에서 스펙트럼 탭을 한 번 더 누르면 접힌다.
-                //한국어판(0.93-kr6): 호출 탭은 왼쪽 호출 창·오른쪽 QSO 로그 2분할로 연다.
+                //한국어판: 호출 탭은 왼쪽 호출 창·오른쪽 QSO 로그 2분할로 연다.
                 if (splitLayout != null && isSplitPanelTab(itemId)) {
                     NavDestination currentDestination = navController.getCurrentDestination();
                     if (itemId == R.id.menu_nav_spectrum && currentDestination != null
@@ -321,11 +334,11 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        //한국어판(0.93-kr4): 태블릿 가로 3분할 패널을 준비하고, 화면(목적지)에 따라 표시를 바꾼다.
+        //한국어판: 태블릿 가로 3분할 패널을 준비하고, 화면(목적지)에 따라 표시를 바꾼다.
         initTabletSplitLayout();
-        //한국어판(0.93-kr5): 지난번에 쓰던 화면(3분할/단독)을 먼저 읽어 둔다.
+        //한국어판: 지난번에 쓰던 화면(3분할/단독)을 먼저 읽어 둔다.
         //  아래 목적지 리스너가 첫 콜백에서 이 값을 다시 쓰기 때문이다.
-        //한국어판(0.93-kr6): 3분할·디코드 단독에 호출+로그 2분할까지 더해 '마지막 화면'으로 기억한다.
+        //한국어판: 3분할·디코드 단독에 호출+로그 2분할까지 더해 '마지막 화면'으로 기억한다.
         final boolean splitPreferredOnLaunch = getSharedPreferences(PREF_TABLET_SPLIT, MODE_PRIVATE)
                 .getBoolean(KEY_SPLIT_PREFERRED, true);
         final String lastModeOnLaunch = getSharedPreferences(PREF_TABLET_SPLIT, MODE_PRIVATE)
@@ -334,11 +347,18 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDestinationChanged(@NonNull NavController controller
                     , @NonNull NavDestination destination, @Nullable Bundle arguments) {
-                updateSplitVisibility(destination.getId());
+                int destinationId = destination.getId();
+                //한국어판: 탭을 프로그램으로 옮기는 동안에는 지나가는 중간 목적지의 알림을 건너뛴다.
+                //  중간 목적지(디코드)에서 패널을 먼저 접으면, 새 탭 화면이 아직 만들어지기 전에
+                //  이전 탭 화면(스펙트럼)이 전체 화면으로 드러나 보인다.
+                if (tabSwitchTargetId != 0 && destinationId != tabSwitchTargetId) {
+                    return;
+                }
+                updateSplitVisibility(destinationId);
             }
         });
 
-        //한국어판(0.93-kr5): 지난번에 보던 화면으로 시작한다. (기록이 없으면 3분할)
+        //한국어판: 지난번에 보던 화면으로 시작한다. (기록이 없으면 3분할)
         if (savedInstanceState == null && (splitLayout != null || splitCallLogLayout != null)) {
             String startMode = lastModeOnLaunch;
             if (startMode == null) {
@@ -519,7 +539,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    //----------------------------------- 한국어판(0.93-kr4): 태블릿 가로 3분할 패널
+    //----------------------------------- 한국어판: 태블릿 가로 3분할 패널
 
     /**
      * 태블릿 가로(작은 화면 폭 600dp 이상) 구성인지 확인한다.
@@ -548,7 +568,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr5): 3분할 패널이 지금 화면에 떠 있는지 돌려준다.
+     * 한국어판: 3분할 패널이 지금 화면에 떠 있는지 돌려준다.
      * 디코드·호출 화면을 단독으로 볼 때는 false 이므로, 그때는 평소처럼 화면을 옮긴다.
      *
      * @return 3분할 패널이 보이면 true
@@ -558,7 +578,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr6): 호출 탭 2분할(왼쪽 호출 창 | 오른쪽 QSO 로그)이 떠 있는지 돌려준다.
+     * 한국어판: 호출 탭 2분할(왼쪽 호출 창 | 오른쪽 QSO 로그)이 떠 있는지 돌려준다.
      *
      * @return 호출+로그 2분할이 보이면 true
      */
@@ -567,7 +587,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr6): 이 프래그먼트가 분할 패널(3분할·2분할) 안에 붙어 있는지 확인한다.
+     * 한국어판: 이 프래그먼트가 분할 패널(3분할·2분할) 안에 붙어 있는지 확인한다.
      * 패널 안의 목록은 한 칸이 좁으므로 디코드 탭의 2열 보기를 쓰지 않는다.
      *
      * @param fragmentTag 프래그먼트 태그
@@ -658,7 +678,7 @@ public class MainActivity extends AppCompatActivity {
         splitVerticalHandle.setOnTouchListener(new SplitHandleTouchListener(true));
         splitHorizontalHandle.setOnTouchListener(new SplitHandleTouchListener(false));
 
-        //한국어판(0.93-kr5): 경계선을 끌어 패널 폭이 바뀌면 도구 버튼도 왼쪽 패널 구석으로 따라간다
+        //한국어판: 경계선을 끌어 패널 폭이 바뀌면 도구 버튼도 왼쪽 패널 구석으로 따라간다
         splitSpectrumContainer.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View view, int left, int top, int right, int bottom
@@ -672,13 +692,13 @@ public class MainActivity extends AppCompatActivity {
         tabletSplitActive = true;
         //표시 여부는 현재 목적지에 따라 updateSplitVisibility 가 정한다.
         splitLayout.setVisibility(View.GONE);
-        //한국어판(0.93-kr6): 호출 탭 2분할(호출 창 | QSO 로그) 패널도 함께 준비한다.
+        //한국어판: 호출 탭 2분할(호출 창 | QSO 로그) 패널도 함께 준비한다.
         initTabletCallLogLayout();
     }
 
 
     /**
-     * 한국어판(0.93-kr6): 태블릿 가로 호출 탭 2분할 패널을 준비한다.
+     * 한국어판: 태블릿 가로 호출 탭 2분할 패널을 준비한다.
      * 왼쪽 splitCallingOnlyContainer 에 MyCallingFragment(호출 창),
      * 오른쪽 splitLogContainer 에 LogFragment(QSO 로그)를 붙인다.
      * 두 패널은 계속 살아 있으므로 탭을 오가도 목록과 검색 조건이 유지된다.
@@ -780,24 +800,30 @@ public class MainActivity extends AppCompatActivity {
         }
         boolean showSplit = splitLayout != null
                 && (destinationId == R.id.menu_nav_spectrum) && !splitSpectrumOnly;
-        //한국어판(0.93-kr6): 호출 탭은 왼쪽 호출 창·오른쪽 QSO 로그 2분할로 연다.
+        //한국어판: 호출 탭은 왼쪽 호출 창·오른쪽 QSO 로그 2분할로 연다.
         //  디코드 목록에서 행을 눌러 호출 화면으로 넘어올 때도 같은 2분할이 열린다.
         boolean showCallLog = splitCallLogLayout != null
                 && destinationId == R.id.menu_nav_mycalling;
+        if (!showSplit && !showCallLog) {
+            //한국어판: 3분할·2분할 패널을 접고 전체 화면(NavHost)을 보일 때는
+            //  그 안의 새 탭 화면(설정 등)이 실제로 만들어진 뒤에 접는다.
+            //  순서를 바꾸면 새 화면을 만드는 동안 이전 탭 화면(스펙트럼)이 전체 화면으로 남아 보인다.
+            prepareNavHostForDisplay();
+        }
         if (splitLayout != null) {
             splitLayout.setVisibility(showSplit ? View.VISIBLE : View.GONE);
         }
         if (splitCallLogLayout != null) {
             splitCallLogLayout.setVisibility(showCallLog ? View.VISIBLE : View.GONE);
             if (showCallLog && !splitCallLogVisible) {
-                //한국어판(0.93-kr8): 다른 화면에서 검색어가 바뀌었거나, 숨은 동안 새 교신이 저장됐을 수 있으니
+                //한국어판: 다른 화면에서 검색어가 바뀌었거나, 숨은 동안 새 교신이 저장됐을 수 있으니
                 //  보일 때마다 오른쪽 QSO 로그를 지금 조건으로 다시 읽는다.
                 refreshCallLogPanel();
             }
         }
         splitPanelVisible = showSplit;
         splitCallLogVisible = showCallLog;
-        //한국어판(0.93-kr9): 3분할을 열 때마다 오른쪽 위 '디코드' 칸과 아래 '호출(송신)' 칸을
+        //한국어판: 3분할을 열 때마다 오른쪽 위 '디코드' 칸과 아래 '호출(송신)' 칸을
         //  다시 한 번 보이게 하고 비율도 새로 맞춘다. (0.93-kr8 에서 디코드 칸이 접혀 사라졌다)
         if (showSplit) {
             showSplitDecodeAndCalling();
@@ -811,14 +837,68 @@ public class MainActivity extends AppCompatActivity {
         if (isSplitPanelTab(destinationId)) {
             saveLastMode(destinationId, showSplit || showCallLog);
         }
-        //한국어판(0.93-kr9): 도구 버튼(전체화면·주파수·볼륨·지구본)은 스펙트럼 화면에서만 보인다
+        //한국어판: 도구 버튼(전체화면·주파수·볼륨·지구본)은 스펙트럼 화면에서만 보인다
         updateFloatViewVisibility(destinationId);
-        //한국어판(0.93-kr5): 3분할일 때만 도구 버튼을 왼쪽 워터폴 쪽으로 옮긴다
+        //한국어판: 3분할일 때만 도구 버튼을 왼쪽 워터폴 쪽으로 옮긴다
         updateFloatViewPlacement();
     }
 
     /**
-     * 한국어판(0.93-kr9): 3분할의 오른쪽 위 '디코드' 칸과 오른쪽 아래 '호출(송신)' 칸을 되살린다.
+     * 한국어판: 전체 화면(NavHost)을 보일 준비를 한다.
+     *
+     * 탭을 옮길 때 내비게이터는 새 화면 붙이기를 다음 프레임으로 미뤄 두는데,
+     * 그 사이에 3분할 패널을 접으면 새 화면이 만들어지는 동안 이전 탭 화면이 그대로 드러난다.
+     * 그래서 미뤄 둔 화면 만들기(설정 화면의 첫 생성처럼 오래 걸리는 일)를 먼저 끝내고,
+     * 그 뒤에 패널을 접도록 순서를 바꾸었다.
+     */
+    private void prepareNavHostForDisplay() {
+        if (navHostFragment == null || navHostFragment.getView() == null) {
+            return;
+        }
+        FragmentManager fragmentManager = navHostFragment.getChildFragmentManager();
+        if (fragmentManager.isDestroyed() || fragmentManager.isStateSaved()) {
+            return;
+        }
+        try {
+            fragmentManager.executePendingTransactions();
+        } catch (Exception e) {
+            Log.w(TAG, "prepareNavHostForDisplay: 새 탭 화면을 미리 만들지 못했습니다. " + e.getMessage());
+        }
+        hideStaleNavHostFragments(fragmentManager);
+    }
+
+    /**
+     * 한국어판: 지금 보고 있는 화면(primary)이 아닌데 화면에 남아 있는 프래그먼트를 숨긴다.
+     * 내비게이터가 화면을 숨기지 못하고 남긴 경우에도 이전 탭 화면이 새 화면을 가리지 않게 한다.
+     */
+    private void hideStaleNavHostFragments(FragmentManager fragmentManager) {
+        Fragment primary = fragmentManager.getPrimaryNavigationFragment();
+        if (primary == null) {
+            return;//지금 화면을 알 수 없을 때는 손대지 않는다(빈 화면이 되지 않게)
+        }
+        FragmentTransaction transaction = null;
+        for (Fragment fragment : fragmentManager.getFragments()) {
+            if (fragment == primary || fragment.isHidden() || fragment.isRemoving()
+                    || fragment.getView() == null) {
+                continue;
+            }
+            Log.i(TAG, "prepareNavHostForDisplay: 이전 화면을 숨깁니다. " + fragment);
+            if (transaction == null) {
+                transaction = fragmentManager.beginTransaction();
+            }
+            transaction.hide(fragment);
+        }
+        if (transaction != null) {
+            try {
+                transaction.commitNowAllowingStateLoss();
+            } catch (Exception e) {
+                Log.w(TAG, "prepareNavHostForDisplay: 이전 화면을 숨기지 못했습니다. " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * 한국어판: 3분할의 오른쪽 위 '디코드' 칸과 오른쪽 아래 '호출(송신)' 칸을 되살린다.
      * 0.93-kr8 에서는 오른쪽 아래에 [호출·송신] ↔ [QSO 로그] 전환 탭을 겹쳐 두었는데,
      * 그 탭이 자리를 차지하면서 위의 디코드 칸이 0 높이로 접혔다.
      * 그래서 3분할을 열 때마다 두 칸을 보이게 하고, 높이 비율(디코드 : 호출)을 다시 맡긴 뒤
@@ -835,7 +915,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr9): 3분할의 디코드 칸이 화면에서 거의 사라질 만큼 접히지 않았는지 확인한다.
+     * 한국어판: 3분할의 디코드 칸이 화면에서 거의 사라질 만큼 접히지 않았는지 확인한다.
      * 접혀 있으면 높이 비율을 기본값(반반)으로 되돌리고 다시 배치한다.
      * 경계선을 끌어 바꿀 수 있는 최소 비율(20%)보다 훨씬 낮은 기준(12%)을 쓰므로, 직접 맞춘 비율은 건드리지 않는다.
      */
@@ -870,7 +950,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr9): 오른쪽에 떠 있는 도구 버튼(전체화면·주파수·볼륨·지구본)은
+     * 한국어판: 오른쪽에 떠 있는 도구 버튼(전체화면·주파수·볼륨·지구본)은
      * 스펙트럼 화면(3분할·스펙트럼 단독)에서만 보여 준다.
      * 호출·그리드·PSK·설정 화면 위로 버튼이 따라다니며 목록을 가리지 않게 하기 위해서다.
      *
@@ -897,7 +977,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr8): 호출 탭 2분할의 오른쪽 QSO 로그 패널을 새로 보일 때 호출한다.
+     * 한국어판: 호출 탭 2분할의 오른쪽 QSO 로그 패널을 새로 보일 때 호출한다.
      * 패널 프래그먼트가 아직 없거나 다른 종류면 아무것도 하지 않는다.
      */
     private void refreshCallLogPanel() {
@@ -908,7 +988,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr6): 마지막으로 보던 화면을 기억한다.
+     * 한국어판: 마지막으로 보던 화면을 기억한다.
      *  디코드 단독 / 호출+로그 2분할 / 스펙트럼 3분할 / 스펙트럼 단독
      *
      * @param destinationId 지금 목적지
@@ -930,7 +1010,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr6): 앱을 켰을 때 기억해 둔 화면으로 시작한다.
+     * 한국어판: 앱을 켰을 때 기억해 둔 화면으로 시작한다.
      *
      * @param mode 저장해 둔 화면 모드
      */
@@ -967,12 +1047,22 @@ public class MainActivity extends AppCompatActivity {
         if (current != null && current.getId() == itemId) {
             return;//이미 그 화면
         }
-        navController.popBackStack(R.id.menu_nav_calling_list, false);
-        NavDestination afterPop = navController.getCurrentDestination();
-        if (afterPop != null && afterPop.getId() == itemId) {
-            return;
+        //한국어판: popBackStack 과 navigate 를 따로 부르면 화면(목적지)이 두 번 바뀌고,
+        //  그 중간 목적지에서 3분할 패널이 먼저 접혀 이전 탭 화면이 남아 보였다.
+        //  NavOptions 의 popUpTo 로 한 번에 옮겨 목적지가 한 번만 바뀌게 한다.
+        NavOptions navOptions = new NavOptions.Builder()
+                .setPopUpTo(R.id.menu_nav_calling_list, false)
+                .setLaunchSingleTop(true)
+                .build();
+        int previousTarget = tabSwitchTargetId;
+        tabSwitchTargetId = itemId;
+        try {
+            navController.navigate(itemId, null, navOptions);
+        } catch (Exception e) {
+            Log.e(TAG, "navigateToBottomTab: 화면을 바꾸지 못했습니다. " + e.getMessage());
+        } finally {
+            tabSwitchTargetId = previousTarget;
         }
-        navController.navigate(itemId);
     }
 
     /**
@@ -985,7 +1075,7 @@ public class MainActivity extends AppCompatActivity {
             setSplitWeight(splitDecodeContainer, splitHeightRatio, false);
             setSplitWeight(splitCallingContainer, 1f - splitHeightRatio, false);
         }
-        //한국어판(0.93-kr6): 호출+로그 2분할의 좌우 비율
+        //한국어판: 호출+로그 2분할의 좌우 비율
         if (splitCallLogLayout != null) {
             setSplitWeight(splitCallingOnlyContainer, callLogRatio, true);
             setSplitWeight(splitLogContainer, 1f - callLogRatio, true);
@@ -994,7 +1084,7 @@ public class MainActivity extends AppCompatActivity {
 
     /**
      * 칸의 가중치를 맞춘다.
-     * 한국어판(0.93-kr9): 가중치를 받는 칸은 길이도 0dp 로 맞춰 둔다.
+     * 한국어판: 가중치를 받는 칸은 길이도 0dp 로 맞춰 둔다.
      * 길이가 0 이 아니면 가중치가 있어도 남는 자리를 제대로 나눠 갖지 못해 칸이 접힐 수 있다.
      *
      * @param view       칸
@@ -1099,7 +1189,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr6): 호출+로그 2분할의 경계선을 끌어 좌우 비율을 바꾸는 처리.
+     * 한국어판: 호출+로그 2분할의 경계선을 끌어 좌우 비율을 바꾸는 처리.
      */
     private class CallLogHandleTouchListener implements View.OnTouchListener {
         private float startTouchPx = 0;
@@ -1140,7 +1230,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr4): IC-705 기준 초기 설정을 앱을 처음 켜는 때 한 번만 넣는다.
+     * 한국어판: IC-705 기준 초기 설정을 앱을 처음 켜는 때 한 번만 넣는다.
      * 한 번 넣은 뒤에는 다시 건드리지 않으므로, 그 뒤에 바꾼 값은 그대로 유지된다.
      */
     private void applyIc705PresetIfNeeded() {
@@ -1171,7 +1261,7 @@ public class MainActivity extends AppCompatActivity {
                 {"noReplyLimit", String.valueOf(GeneralVariables.noReplyLimit)}
         });
 
-        //한국어판(0.93-kr9): 내 콜사인·그리드·ICOM 네트워크 접속 정보를 '비어 있을 때만' 한 번 채운다
+        //한국어판: 내 콜사인·그리드·ICOM 네트워크 접속 정보를 '비어 있을 때만' 한 번 채운다
         applyMyStationPresetIfNeeded();
 
         presetPreference.edit().putInt(KEY_IC705_PRESET_VERSION, IC705_PRESET_VERSION).apply();
@@ -1181,7 +1271,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr9): 내 콜사인·그리드·ICOM 네트워크 접속 정보를 처음 설정에 넣는다.
+     * 한국어판: 내 콜사인·그리드·ICOM 네트워크 접속 정보를 처음 설정에 넣는다.
      * 이미 값이 있으면(사용자가 설정에서 바꿨거나 이미 채웠으면) 그대로 둔다.
      * 비밀번호는 공개 저장소에 들어가면 안 되므로 비워 둔다.
      */
@@ -1222,7 +1312,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr9): 값이 비어 있는지 본다.
+     * 한국어판: 값이 비어 있는지 본다.
      *
      * @param value 값
      * @return null 이거나 빈 문자열(공백만 있는 것 포함)이면 true
@@ -1310,9 +1400,9 @@ public class MainActivity extends AppCompatActivity {
 //                });
 
         floatView.initLocation();
-        //한국어판(0.93-kr5): 태블릿 3분할에서는 도구 버튼을 왼쪽 워터폴 쪽으로 옮긴다.
+        //한국어판: 태블릿 3분할에서는 도구 버튼을 왼쪽 워터폴 쪽으로 옮긴다.
         updateFloatViewPlacement();
-        //한국어판(0.93-kr9): 앱을 켜자마자 스펙트럼 화면이 아니면 도구 버튼을 감춘다.
+        //한국어판: 앱을 켜자마자 스펙트럼 화면이 아니면 도구 버튼을 감춘다.
         NavDestination startDestination = navController == null ? null : navController.getCurrentDestination();
         if (startDestination != null) {
             updateFloatViewVisibility(startDestination.getId());
@@ -1320,7 +1410,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 한국어판(0.93-kr5): 오른쪽에 떠 있는 도구 버튼(전체화면·주파수·볼륨·지구본)을
+     * 한국어판: 오른쪽에 떠 있는 도구 버튼(전체화면·주파수·볼륨·지구본)을
      * 태블릿 가로 3분할에서는 왼쪽 워터폴 쪽 구석으로 옮긴다.
      * 오른쪽 교신/디코드 목록을 가리지 않게 하기 위해서다.
      * 3분할이 아닐 때(폰 세로·로그·설정 화면 등)에는 예전처럼 오른쪽 가장자리에 둔다.
@@ -1412,7 +1502,7 @@ public class MainActivity extends AppCompatActivity {
             mainViewModel.operationBand = OperationBand.getInstance(getBaseContext());
         }
 
-        //한국어판(0.93-kr3): 처음 설치했을 때 기본 밴드는 40m(7.074MHz)이다.
+        //한국어판: 처음 설치했을 때 기본 밴드는 40m(7.074MHz)이다.
         //  저장된 밴드가 없어 목록 위치가 정해지지 않았다면 기본 밴드의 위치를 찾아 둔다.
         if (GeneralVariables.bandListIndex < 0) {
             GeneralVariables.bandListIndex = OperationBand.getIndexByFreq(GeneralVariables.band);
@@ -1430,7 +1520,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void doOnAfterQueryConfig(String KeyName, String Value) {
                 mainViewModel.configIsLoaded = true;
-                //한국어판(0.93-kr4): IC-705 기준 초기 설정(115200·CI-V A4·SWR/ALC 경보·무응답 3회)을 한 번만 넣는다
+                //한국어판: IC-705 기준 초기 설정(115200·CI-V A4·SWR/ALC 경보·무응답 3회)을 한 번만 넣는다
                 applyIc705PresetIfNeeded();
                 //此处梅登海德已经通过数据库得到了，但是如果GPS能获取到，还是用GPS的
                 String grid = MaidenheadGrid.getMyMaidenheadGrid(getApplicationContext());

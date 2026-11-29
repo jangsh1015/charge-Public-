@@ -232,7 +232,7 @@ public class WaterfallView extends View {
         lastSequential = sequential;
 
         //色块分布
-        //한국어판(0.93-kr4): 잡음은 어두운 딥 네이비, 신호는 청록→노랑→주황→빨강으로 칠한다.
+        //한국어판: 잡음은 어두운 딥 네이비, 신호는 청록→노랑→주황→빨강으로 칠한다.
         for (int i = 0; i < data.length; i++) {
             colors[i] = SpectrumColorTable.getColor(data[i]);
         }

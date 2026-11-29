@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 한국어판(0.93-kr9): 하단 '그리드·PSK' 탭. 내 콜사인·그리드·밴드를 한눈에 보여 주고,
+<!-- 한국어판: 하단 '그리드·PSK' 탭. 내 콜사인·그리드·밴드를 한눈에 보여 주고,
      PSK Reporter 전파 지도를 앱 안에서 바로 열며, 내 교신 지도·통계·ADIF 공유·QSO 로그 목록으로 이어진다. -->
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">

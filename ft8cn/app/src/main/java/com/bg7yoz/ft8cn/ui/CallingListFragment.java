@@ -71,7 +71,7 @@ public class CallingListFragment extends Fragment {
 
 
         requireActivity().registerForContextMenu(callListRecyclerView);//注册菜单
-        //한국어판(0.93-kr7): 줄을 한 번 톡 누르면 바로 호출·응답(롱프레스 메뉴는 그대로)
+        //한국어판: 줄을 한 번 톡 누르면 바로 호출·응답(롱프레스 메뉴는 그대로)
         callingListAdapter.setOnItemTapHandler(new CallingListAdapter.OnItemTapHandler() {
             @Override
             public void onItemTap(int position) {
@@ -80,7 +80,7 @@ public class CallingListFragment extends Fragment {
         });
 
         //当横屏时显示频谱图
-        //한국어판(0.93-kr4): 태블릿 3분할용 레이아웃(layout-sw600dp-land)에는 스펙트럼이 따로 없으므로 null 검사를 한다
+        //한국어판: 태블릿 3분할용 레이아웃(layout-sw600dp-land)에는 스펙트럼이 따로 없으므로 null 검사를 한다
         if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE
                 && binding.spectrumView != null) {
             binding.spectrumView.run(mainViewModel, this);
@@ -221,7 +221,7 @@ public class CallingListFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr6): 태블릿 가로에서 '디코드' 탭을 단독 화면으로 볼 때는 왼쪽·오른쪽 2열로 보여 준다.
+     * 한국어판: 태블릿 가로에서 '디코드' 탭을 단독 화면으로 볼 때는 왼쪽·오른쪽 2열로 보여 준다.
      * 3분할 패널 안의 디코드 목록은 한 칸이 좁으므로 1열 그대로 둔다.
      */
     private RecyclerView.LayoutManager createCallingListLayoutManager() {
@@ -336,7 +336,7 @@ public class CallingListFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr7): 이 줄을 한 번 톡 누르면 불러도 되는 줄인지 확인한다.
+     * 한국어판: 이 줄을 한 번 톡 누르면 불러도 되는 줄인지 확인한다.
      * 내 송신(TX) 줄, 콜사인이 없는 줄, 텔레메트리·자유문은 부르지 않는다.
      *
      * @param message 목록의 줄
@@ -363,7 +363,7 @@ public class CallingListFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr7): 목록 줄을 한 번 톡 누르면 그 줄의 국을 바로 부르거나 응답한다.
+     * 한국어판: 목록 줄을 한 번 톡 누르면 그 줄의 국을 바로 부르거나 응답한다.
      * 핑크 줄(나를 부른 국)은 받은 단계에 맞춰 응답하고, 초록 줄(CQ)·다른 국은 바로 호출한다.
      * 태블릿 3분할·2분할처럼 목록이 여러 개 떠 있어도 앱이 꺼지지 않게 예외를 막는다.
      *
@@ -386,7 +386,7 @@ public class CallingListFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr7): 나를 부른 국에 바로 응답한다(받은 단계에 맞춰 다음 메시지를 보낸다).
+     * 한국어판: 나를 부른 국에 바로 응답한다(받은 단계에 맞춰 다음 메시지를 보낸다).
      *
      * @param message 나를 부른 줄
      */
@@ -434,7 +434,7 @@ public class CallingListFragment extends Fragment {
         mainViewModel.queryKey=callsign;//把呼号作为关键字提交
         NavController navController = Navigation.findNavController(requireActivity()
                 , R.id.fragmentContainerView);
-        //한국어판(0.93-kr9): 하단 'QSO 로그' 탭이 '그리드·PSK' 화면으로 바뀌었으므로,
+        //한국어판: 하단 'QSO 로그' 탭이 '그리드·PSK' 화면으로 바뀌었으므로,
         //  이 국의 교신 기록을 볼 때는 그 화면의 QSO 로그 목록을 바로 연다
         Bundle logArgs = new Bundle();
         logArgs.putBoolean("showLog", true);
@@ -445,12 +445,12 @@ public class CallingListFragment extends Fragment {
      * 跳转到发射界面
      */
     private void navigateToMyCallFragment() {
-        //한국어판(0.93-kr5): 3분할 패널이 떠 있을 때만 호출 패널이 이미 보이므로 화면을 옮기지 않는다.
+        //한국어판: 3분할 패널이 떠 있을 때만 호출 패널이 이미 보이므로 화면을 옮기지 않는다.
         //  디코드 화면만 단독으로 볼 때는 평소처럼 호출 화면으로 넘어간다.
         if (MainActivity.isSplitPanelVisible()) {
             return;
         }
-        //한국어판(0.93-kr7): 태블릿 2열·3분할 등 구성에 따라 내비게이션 대상이 없을 수 있다.
+        //한국어판: 태블릿 2열·3분할 등 구성에 따라 내비게이션 대상이 없을 수 있다.
         //  그때는 화면만 그대로 두고, 목표 입력·호출은 이미 끝난 상태로 둔다(앱이 꺼지지 않게).
         if (!isAdded() || getActivity() == null) {
             return;
@@ -465,7 +465,7 @@ public class CallingListFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr4): 태블릿 3분할에서는 디코드 목록이 둘 이상 살아 있을 수 있다(패널과 화면).
+     * 한국어판: 태블릿 3분할에서는 디코드 목록이 둘 이상 살아 있을 수 있다(패널과 화면).
      * 그래서 컨텍스트 메뉴도 자가 목록에서 나온 항목에만 반응하게 한다.
      */
     private boolean isMyListItemView(View view) {

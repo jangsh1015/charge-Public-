@@ -50,7 +50,7 @@ public class DatabaseOpr extends SQLiteOpenHelper {
     private final Context context;
     private SQLiteDatabase db;
 
-    //한국어판(0.93-kr8): QSO 로그에 새 기록이 저장되면 열려 있는 화면(QSO 로그)이 바로 다시 읽을 수 있게 알린다.
+    //한국어판: QSO 로그에 새 기록이 저장되면 열려 있는 화면(QSO 로그)이 바로 다시 읽을 수 있게 알린다.
     //  저장은 AsyncTask(작업 스레드) 안에서 이뤄지므로, 받는 쪽은 LiveData.postValue 로 화면 스레드에 넘긴다.
     public interface OnQsoLogChanged {
         void onQsoLogChanged();
@@ -595,7 +595,7 @@ public class DatabaseOpr extends SQLiteOpenHelper {
     }
 
     /**
-     * 한국어판(0.93-kr4): 여러 개의 설정 값을 한 번에 저장한다. (IC-705 기준 초기 설정용)
+     * 한국어판: 여러 개의 설정 값을 한 번에 저장한다. (IC-705 기준 초기 설정용)
      * 부르는 쪽이 이미 배경 스레드일 때 쓴다.
      *
      * @param keyValues {키, 값} 쌍의 배열
@@ -1315,7 +1315,7 @@ public class DatabaseOpr extends SQLiteOpenHelper {
                 afterInsertQSLData.doAfterInsert(false,false);//说明已经存在，需要更新的QSL
             }
         }
-        //한국어판(0.93-kr8): 새 교신(또는 고친 기록)이 저장됐으니 QSO 로그 화면에 알린다
+        //한국어판: 새 교신(또는 고친 기록)이 저장됐으니 QSO 로그 화면에 알린다
         notifyQsoLogChanged();
         return true;
     }
@@ -2153,11 +2153,11 @@ public class DatabaseOpr extends SQLiteOpenHelper {
                     GeneralVariables.civAddress = result.equals("") ? 0xa4 : Integer.parseInt(result, 16);
                 }
                 if (name.equalsIgnoreCase("baudRate")) {
-                    //한국어판(0.93-kr4): 기본 통신 속도는 IC-705 기준 115200
+                    //한국어판: 기본 통신 속도는 IC-705 기준 115200
                     GeneralVariables.baudRate = result.equals("") ? 115200 : Integer.parseInt(result);
                 }
                 if (name.equalsIgnoreCase("bandFreq")) {
-                    //한국어판(0.93-kr3): 저장된 밴드가 없으면 40m(7.074MHz)로 시작한다
+                    //한국어판: 저장된 밴드가 없으면 40m(7.074MHz)로 시작한다
                     GeneralVariables.band = result.equals("") ? 7074000 : Long.parseLong(result);
                     GeneralVariables.bandListIndex = OperationBand.getIndexByFreq(GeneralVariables.band);
                 }
@@ -2170,13 +2170,13 @@ public class DatabaseOpr extends SQLiteOpenHelper {
                     GeneralVariables.controlMode = result.equals("") ? ControlMode.VOX : Integer.parseInt(result);
                 }
                 if (name.equalsIgnoreCase("model")) {//电台型号
-                    //한국어판(0.93-kr4): 기본 무전기는 IC-705(목록 두 번째 항목)
+                    //한국어판: 기본 무전기는 IC-705(목록 두 번째 항목)
                     GeneralVariables.modelNo = result.equals("") ? 2 : Integer.parseInt(result);
                 }
                 if (name.equalsIgnoreCase("instruction")) {//指令集
                     GeneralVariables.instructionSet = result.equals("") ? 0 : Integer.parseInt(result);
                 }
-                if (name.equalsIgnoreCase("connectMode")) {//한국어판(0.93-kr9): 연결 방식(0 USB·1 블루투스·2 네트워크)
+                if (name.equalsIgnoreCase("connectMode")) {//한국어판: 연결 방식(0 USB·1 블루투스·2 네트워크)
                     try {
                         GeneralVariables.connectMode = result.equals("")
                                 ? GeneralVariables.connectMode : Integer.parseInt(result);
@@ -2185,7 +2185,7 @@ public class DatabaseOpr extends SQLiteOpenHelper {
                     }
                 }
                 if (name.equalsIgnoreCase("launchSupervision")) {//发射监管
-                    //한국어판(0.93-kr8): DB에 값이 없을 때는 '무시'(0, 제한 없음)로 둔다.
+                    //한국어판: DB에 값이 없을 때는 '무시'(0, 제한 없음)로 둔다.
                     //  자동 송신을 켜 두면 설정을 건드리지 않아도 끌 때까지 계속 돌아가게 하기 위해서다.
                     //  사용자가 '설정'에서 직접 고른 시간(5·15·25분…)은 그대로 쓴다.
                     //  예전 기본값(10분)은 설정 목록에 없는 값이라 사용자가 고를 수 없으므로 '무시'로 읽는다.
@@ -2196,7 +2196,7 @@ public class DatabaseOpr extends SQLiteOpenHelper {
                                     ? GeneralVariables.DEFAULT_LAUNCH_SUPERVISION : storedSupervision;
                 }
                 if (name.equalsIgnoreCase("noReplyLimit")) {//
-                    //한국어판(0.93-kr4): 기본은 3회 무응답이면 중단(0이면 무시)
+                    //한국어판: 기본은 3회 무응답이면 중단(0이면 무시)
                     GeneralVariables.noReplyLimit = result.equals("") ? 3 : Integer.parseInt(result);
                 }
                 if (name.equalsIgnoreCase("intervalCQ")) {//한국어판: 간헐 CQ 주기(분)

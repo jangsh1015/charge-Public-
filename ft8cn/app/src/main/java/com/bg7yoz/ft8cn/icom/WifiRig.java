@@ -24,16 +24,28 @@ public abstract class WifiRig {
         void onReceivedWaveData(byte[] data);
     }
 
+    /**
+     * 한국어판: 연결이 스스로 회복하지 못했을 때 앱 쪽에 알리는 통로.
+     */
+    public interface OnLinkEvents {
+        /**
+         * 로그인과 스트림 재요청까지 했는데 오디오가 끝내 들어오지 않았다.
+         * (연결은 이미 닫힌 상태로 불린다)
+         */
+        void onAudioStreamMissing();
+    }
+
     public ControlUdp controlUdp;
     public AudioTrack audioTrack = null;
     public final String ip;
     public final int port;
     public final String userName;
     public final String password;
-    public boolean opened = false;
+    public volatile boolean opened = false;
     public boolean isPttOn = false;
 
     public OnDataEvents onDataEvents;
+    private OnLinkEvents onLinkEvents;
 
 
     public WifiRig(String ip, int port, String userName, String password) {
@@ -83,13 +95,29 @@ public abstract class WifiRig {
      * 关闭音频
      */
     public void closeAudio() {
-        if (audioTrack != null) {
-            audioTrack.stop();
-            audioTrack = null;
+        AudioTrack track = audioTrack;
+        audioTrack = null;
+        if (track != null) {
+            try {
+                track.stop();
+            } catch (Exception ignored) {
+            }
+            try {
+                track.release();//한국어판: 다시 연결할 때 오디오 장치가 남지 않게 반납한다
+            } catch (Exception ignored) {
+            }
         }
     }
 
     public void setOnDataEvents(OnDataEvents onDataEvents) {
         this.onDataEvents = onDataEvents;
+    }
+
+    public OnLinkEvents getOnLinkEvents() {
+        return onLinkEvents;
+    }
+
+    public void setOnLinkEvents(OnLinkEvents onLinkEvents) {
+        this.onLinkEvents = onLinkEvents;
     }
 }

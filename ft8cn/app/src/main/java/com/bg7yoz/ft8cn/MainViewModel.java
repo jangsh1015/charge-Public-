@@ -131,7 +131,7 @@ public class MainViewModel extends ViewModel {
     public MutableLiveData<Boolean> mutableIsDecoding = new MutableLiveData<>();//会触发频谱图中的标记动作
     public ArrayList<Ft8Message> currentMessages = null;//本周期解码的消息（用于画到频谱上）
 
-    //한국어판(0.93-kr7): 자동 응답·CQ 추적이 '나를 부른 국'을 놓치지 않게 하는 시간 한계
+    //한국어판: 자동 응답·CQ 추적이 '나를 부른 국'을 놓치지 않게 하는 시간 한계
     //  - 예전에는 2초를 넘기면 자동 프로그램을 아예 태우지 않아, 태블릿에서 디코드가 조금만 늦어도
     //    다음 슬롯에 또 CQ를 냈다. 1차 디코드는 3.5초까지 넉넉히 준다.
     //  - 딥 디코드(2차 이하)는 최대 7초까지 걸리므로 더 넓게 준다. 어차피 그 슬롯의 송신 시각은
@@ -227,7 +227,7 @@ public class MainViewModel extends ViewModel {
     public String queryKey = "";//查询的关键字
     public int queryFilter = 0;//过滤，0全部，1，确认，2，未确认
     public MutableLiveData<Integer> mutableQueryFilter = new MutableLiveData<>();
-    //한국어판(0.93-kr8): QSO 기록이 하나 저장될 때마다 값을 하나씩 올린다.
+    //한국어판: QSO 기록이 하나 저장될 때마다 값을 하나씩 올린다.
     //  열려 있는 QSO 로그 화면(로그 탭·호출 탭 오른쪽 패널)이 이 값을 지켜보다가 목록을 바로 다시 읽는다.
     public MutableLiveData<Integer> mutableQsoLogUpdated = new MutableLiveData<>(0);
     public ArrayList<QSLCallsignRecord> callsignRecords = new ArrayList<>();
@@ -254,7 +254,7 @@ public class MainViewModel extends ViewModel {
     }
 
     /**
-     * 한국어판(0.93-kr7): 지정한 슬롯(UTC)에서 이번에 디코드된 메시지를 모두 모은다.
+     * 한국어판: 지정한 슬롯(UTC)에서 이번에 디코드된 메시지를 모두 모은다.
      * 딥 디코드는 새로 풀린 메시지만 주기 때문에, 같은 슬롯의 1차 디코드 결과와 합쳐야
      * 자동 응답 판단(checkCQMeOrFollowCQMessage)이 '나를 부른 국'을 놓치지 않는다.
      *
@@ -295,7 +295,7 @@ public class MainViewModel extends ViewModel {
         //获取配置信息。
         databaseOpr = DatabaseOpr.getInstance(GeneralVariables.getMainContext()
                 , "data.db");
-        //한국어판(0.93-kr8): 새 교신이 DB에 저장되면(자동 교신 완료·웹 UI 업로드·공유 로그 가져오기)
+        //한국어판: 새 교신이 DB에 저장되면(자동 교신 완료·웹 UI 업로드·공유 로그 가져오기)
         //  QSO 로그 화면이 실시간으로 목록을 다시 읽도록 알린다.
         databaseOpr.setOnQsoLogChanged(new DatabaseOpr.OnQsoLogChanged() {
             @Override
@@ -357,7 +357,7 @@ public class MainViewModel extends ViewModel {
                 findIncludedCallsigns(messages);//查找符合条件的消息，放到呼叫列表中
 
                 //检查发射程序。从消息列表中解析发射的程序
-                //한국어판(0.93-kr7): 딥 디코드(isDeep)에서 풀린 메시지도 자동 프로그램에 태운다.
+                //한국어판: 딥 디코드(isDeep)에서 풀린 메시지도 자동 프로그램에 태운다.
                 //  예전에는 isDeep 이면 무조건 건너뛰어, 약한 신호로 풀린 '나를 부른 국'을 놓치고
                 //  다음 슬롯에 또 CQ를 냈다. 이제는
                 //   1) CQ 대기(functionOrder == 6) 중이거나
@@ -377,7 +377,7 @@ public class MainViewModel extends ViewModel {
                 } else {
                     allowParse = decodeWindowMs <= AUTO_PARSE_LIMIT_MS;
                 }
-                //한국어판(0.93-kr7): CQ를 내는 중에는 내 CQ가 나가는 중이어도 목표를 잡아 둔다.
+                //한국어판: CQ를 내는 중에는 내 CQ가 나가는 중이어도 목표를 잡아 둔다.
                 //  이 슬롯의 송신은 이미 정해져 있으므로, 지금 프로그램을 바꿔도 지금 나가는
                 //  CQ는 그대로이고 다음 기회부터 응답이 나간다.
                 //  (이 검사 때문에 지연 디코드·딥 디코드에서 풀린 '나를 부른 국'을 지나쳐

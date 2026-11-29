@@ -50,7 +50,7 @@
                 tools:ignore="SpeakableTextPresentCheck,TouchTargetSizeCheck" />
 
 
-            <!-- 한국어판(0.93-kr8): 예전 지도(핀) 버튼 자리를 [PSK] 버튼으로 바꿨다.
+            <!-- 한국어판: 예전 지도(핀) 버튼 자리를 [PSK] 버튼으로 바꿨다.
                  누르면 내 콜사인·그리드를 보여 주고, PSK Reporter 지도와 내 교신 지도로 이어진다. -->
             <TextView
                 android:id="@+id/pskGridButton"

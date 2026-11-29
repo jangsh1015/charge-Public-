@@ -362,6 +362,10 @@
     <string name="control_stream">Control stream</string>
     <string name="civ_stream">CI-V stream</string>
     <string name="audio_stream">Audio stream</string>
+    <string name="icom_stream_refused">The radio is busy with another connection. Asking again for the streams…</string>
+    <string name="icom_stream_refused_give_up">The radio kept refusing the streams. Turn it off and on, then connect again.</string>
+    <string name="icom_audio_retry">No audio came in, asking the radio again (%1$d/%2$d)</string>
+    <string name="icom_audio_failed">No audio came in. Closing and connecting again.</string>
     <string name="alc_high_alert">Warning ! ALC is too high .</string>
 
     <string name="swr_high_alert">Warning ! SWR is too high .</string>

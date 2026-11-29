@@ -147,11 +147,11 @@ public class GeneralVariables {
     public static int QUERY_FREQ_TIMEOUT = 2000;//轮询频率变化的时间间隔。2秒
     public static int START_QUERY_FREQ_DELAY = 2000;//开始轮询频率的时间延迟
 
-    //한국어판(0.93-kr8): 송신 감시(자동 송신 제한 시간)의 기본값은 '무시'(0, 제한 없음)다.
+    //한국어판: 송신 감시(자동 송신 제한 시간)의 기본값은 '무시'(0, 제한 없음)다.
     //  자동 송신(자동 응답·CQ·간헐 CQ)을 켜 두면 따로 설정하지 않아도 사용자가 직접 끌 때까지 계속 돌아간다.
     //  '설정' 화면에서 5·15·25분… 중 하나를 직접 고른 경우에는 그 값이 그대로 쓰인다(DB에 저장됨).
     public static final int DEFAULT_LAUNCH_SUPERVISION = 0;//发射监管默认值, 0=무시(제한 없음)
-    //한국어판(0.93-kr8): 예전(0.93-kr7 이전) 기본값 '10분'. 설정 목록(무시·5·15·25…분)에는 없는 값이라
+    //한국어판: 예전(0.93-kr7 이전) 기본값 '10분'. 설정 목록(무시·5·15·25…분)에는 없는 값이라
     //  사용자가 고를 수 없고, 예전 앱이 기본값으로 남긴 값이다. 읽을 때 '무시'로 보아 예전 설치도 그대로 이어지게 한다.
     public static final int LEGACY_DEFAULT_LAUNCH_SUPERVISION = 10 * 60 * 1000;
     private static String myMaidenheadGrid = "";
@@ -185,9 +185,9 @@ public class GeneralVariables {
     public static int transmitDelay = 500;//发射延迟时间，这个时间也是给上一个周期的解码时间
     public static int pttDelay = 100;//PTT的响应时间，在给电台PTT指令后，一般电台会有一个响应时间，此处默认是100毫秒
     public static int civAddress = 0xa4;//civ地址
-    //한국어판(0.93-kr4): 기본 통신 속도는 IC-705 기준 115200
+    //한국어판: 기본 통신 속도는 IC-705 기준 115200
     public static int baudRate = 115200;//波特率
-    //한국어판(0.93-kr3): 처음 설치했을 때 기본 밴드를 40m(7.074MHz)로 시작한다
+    //한국어판: 처음 설치했을 때 기본 밴드를 40m(7.074MHz)로 시작한다
     //  (대한민국 3급은 14MHz 대역이 수신만 가능해, 20m 로 시작하면 송신 사고가 나기 쉽다)
     public static long band = 7074000;//载波频段
     public static int serialDataBits = 8;//默认是8
@@ -197,7 +197,7 @@ public class GeneralVariables {
     public static int bandListIndex = -1;//电台波段的索引值
     public static MutableLiveData<Integer> mutableBandChange = new MutableLiveData<>();//波段索引值变化
     public static int controlMode = ControlMode.VOX;
-    public static int modelNo = 2;//한국어판(0.93-kr4): 기본 무전기는 IC-705(무전기 목록 두 번째 항목)
+    public static int modelNo = 2;//한국어판: 기본 무전기는 IC-705(무전기 목록 두 번째 항목)
     public static int launchSupervision = DEFAULT_LAUNCH_SUPERVISION;//发射监管(한국어판 0.93-kr8: 기본 무시)
     public static long launchSupervisionStart = UtcTimer.getSystemTime();//自动发射的起始时间
     public static int noReplyLimit = 3;//呼叫无回应次数0==忽略 (한국어판 0.93-kr4: 기본 3회)

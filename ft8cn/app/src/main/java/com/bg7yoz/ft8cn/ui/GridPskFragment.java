@@ -34,7 +34,7 @@ import com.bg7yoz.ft8cn.grid_tracker.GridTrackerMainActivity;
 import java.util.Locale;
 
 /**
- * 한국어판(0.93-kr9): 하단 '그리드·PSK' 탭.
+ * 한국어판: 하단 '그리드·PSK' 탭.
  *
  * <p>태블릿에서 한 화면으로 내 위치 정보를 확인하고 전파 상황을 보는 화면이다.
  * <ul>
@@ -50,7 +50,7 @@ import java.util.Locale;
 public class GridPskFragment extends Fragment {
     private static final String TAG = "GridPskFragment";
 
-    //한국어판(0.93-kr9): PSK Reporter 실시간 지도 주소(내 콜사인으로 내 신호를 받은 곳을 본다)
+    //한국어판: PSK Reporter 실시간 지도 주소(내 콜사인으로 내 신호를 받은 곳을 본다)
     private static final String PSK_REPORTER_MAP_URL
             = "https://pskreporter.info/pskmap.html?preset&callsign=%1$s&txrx=tx&timerange=86400";
     private static final String FRAGMENT_TAG_GRID_LOG = "gridPskLog";
@@ -68,7 +68,7 @@ public class GridPskFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mainViewModel = MainViewModel.getInstance(this);
-        //한국어판(0.93-kr9): 디코드·호출 목록에서 '이 국의 교신 기록 보기'로 들어오면
+        //한국어판: 디코드·호출 목록에서 '이 국의 교신 기록 보기'로 들어오면
         //  그리드·PSK 화면 대신 그 화면의 QSO 로그 목록을 바로 보여 준다
         Bundle args = getArguments();
         openLogOnStart = args != null && args.getBoolean("showLog", false);
@@ -86,7 +86,7 @@ public class GridPskFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        //한국어판(0.93-kr9): 지난번에 로그 목록을 보고 있었거나, 목록에서 이 국의 교신 기록을
+        //한국어판: 지난번에 로그 목록을 보고 있었거나, 목록에서 이 국의 교신 기록을
         //  보러 들어왔으면(QSO 로그 목록을 바로 연다) 화면이 다 그려진 뒤에 붙인다
         final boolean startWithLog = openLogOnStart || (savedInstanceState != null
                 && savedInstanceState.getBoolean("gridPskLogShown", false));
@@ -230,7 +230,7 @@ public class GridPskFragment extends Fragment {
     // 위쪽 카드(내 콜사인 · 그리드 · 밴드)
 
     /**
-     * 한국어판(0.93-kr9): 위쪽 카드에 내 콜사인·그리드·밴드/주파수를 다시 쓴다.
+     * 한국어판: 위쪽 카드에 내 콜사인·그리드·밴드/주파수를 다시 쓴다.
      * 콜사인이 비어 있으면 설정 안내와 [설정 열기] 버튼을 보여 준다.
      */
     private void updateHeader() {
@@ -263,7 +263,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 밴드·주파수 글자만 다시 쓴다(바뀐 것이 없으면 그대로 둔다).
+     * 한국어판: 밴드·주파수 글자만 다시 쓴다(바뀐 것이 없으면 그대로 둔다).
      */
     private void updateBandText() {
         if (binding == null) {
@@ -276,7 +276,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 설정된 내 콜사인(대문자). 없으면 빈 문자열.
+     * 한국어판: 설정된 내 콜사인(대문자). 없으면 빈 문자열.
      *
      * @return 내 콜사인
      */
@@ -288,7 +288,7 @@ public class GridPskFragment extends Fragment {
     // PSK Reporter 지도(WebView)
 
     /**
-     * 한국어판(0.93-kr9): PSK Reporter 지도를 앱 안에서 열 수 있게 WebView 를 준비한다.
+     * 한국어판: PSK Reporter 지도를 앱 안에서 열 수 있게 WebView 를 준비한다.
      */
     @SuppressLint("SetJavaScriptEnabled")
     private void initWebView() {
@@ -332,7 +332,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): PSK Reporter 지도를 (다시) 연다.
+     * 한국어판: PSK Reporter 지도를 (다시) 연다.
      * 인터넷이 없으면 지도를 여는 대신 안내 문구와 [다시 시도] 버튼을 보여 준다.
      *
      * @param forceAgain 이미 열어 둔 지도라도 새로 읽을지(true)
@@ -367,7 +367,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 지도를 열지 못했을 때의 안내를 띄운다.
+     * 한국어판: 지도를 열지 못했을 때의 안내를 띄운다.
      */
     private void showOfflineMessage() {
         if (binding == null) {
@@ -379,7 +379,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): PSK Reporter 지도를 브라우저로 연다.
+     * 한국어판: PSK Reporter 지도를 브라우저로 연다.
      *
      * @param callsign 내 콜사인
      */
@@ -399,7 +399,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 지금 인터넷이 잡히는지 본다. (IC-705 와이파이는 인터넷이 없다)
+     * 한국어판: 지금 인터넷이 잡히는지 본다. (IC-705 와이파이는 인터넷이 없다)
      *
      * @return 인터넷이 잡히면 true
      */
@@ -428,7 +428,7 @@ public class GridPskFragment extends Fragment {
     // 내 교신 지도 · 통계 · ADIF · QSO 로그
 
     /**
-     * 한국어판(0.93-kr9): 내 교신 지도(GridTracker)를 연다.
+     * 한국어판: 내 교신 지도(GridTracker)를 연다.
      */
     private void openQsoMap() {
         try {
@@ -443,7 +443,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 교신 통계 화면을 연다.
+     * 한국어판: 교신 통계 화면을 연다.
      */
     private void showCountFragment() {
         try {
@@ -459,7 +459,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 지금 조건의 교신 기록을 ADIF 파일로 만들어 공유한다.
+     * 한국어판: 지금 조건의 교신 기록을 ADIF 파일로 만들어 공유한다.
      * 로그 목록(LogFragment)이 하는 일과 같으므로 그 화면에 그대로 맡긴다.
      */
     private void shareAdif() {
@@ -472,7 +472,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 그리드·PSK 화면과 QSO 로그 목록을 바꿔 보여 준다.
+     * 한국어판: 그리드·PSK 화면과 QSO 로그 목록을 바꿔 보여 준다.
      *
      * @param showLog QSO 로그 목록을 보여 주려면 true
      */
@@ -502,7 +502,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): QSO 로그 목록(LogFragment)을 처음 쓸 때 붙인다.
+     * 한국어판: QSO 로그 목록(LogFragment)을 처음 쓸 때 붙인다.
      * 한 번 붙이면 화면을 오가도 살아 있어 검색 조건과 목록이 그대로 남는다.
      *
      * @return 로그 목록 프래그먼트(붙이지 못하면 null)
@@ -535,7 +535,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 로그 목록을 지금 검색 조건으로 다시 읽는다.
+     * 한국어판: 로그 목록을 지금 검색 조건으로 다시 읽는다.
      */
     private void refreshLogPanel() {
         if (logFragment instanceof LogFragment) {
@@ -544,7 +544,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 설정 화면(내 콜사인·그리드)으로 간다.
+     * 한국어판: 설정 화면(내 콜사인·그리드)으로 간다.
      */
     private void openSettings() {
         try {
@@ -560,7 +560,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): 문자열 리소스를 안전하게 읽는다.
+     * 한국어판: 문자열 리소스를 안전하게 읽는다.
      *
      * @param resId 문자열 리소스
      * @return 문자열(없으면 빈 문자열)
@@ -574,7 +574,7 @@ public class GridPskFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr9): null 을 빈 문자열로 바꾼다.
+     * 한국어판: null 을 빈 문자열로 바꾼다.
      *
      * @param value 값
      * @return 빈 문자열이거나 원래 문자열

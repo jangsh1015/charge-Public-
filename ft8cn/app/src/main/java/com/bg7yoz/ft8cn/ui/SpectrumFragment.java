@@ -53,7 +53,7 @@ public class SpectrumFragment extends Fragment {
                              Bundle savedInstanceState) {
         mainViewModel = MainViewModel.getInstance(this);
         binding = FragmentSpectrumBinding.inflate(inflater, container, false);
-        //한국어판(0.93-kr5): 맨 위 세로 막대그래프(ColumnarView)를 없애 워터폴만 남겼다.
+        //한국어판: 맨 위 세로 막대그래프(ColumnarView)를 없애 워터폴만 남겼다.
         binding.deNoiseSwitch.setChecked(mainViewModel.deNoise);//噪声抑制
         binding.waterfallView.setDrawMessage(false);
         setDeNoiseSwitchState();

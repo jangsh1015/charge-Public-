@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 한국어판(0.93-kr5): 내 송신(TX) 행 - 다크 레드/크림슨 -->
+<!-- 한국어판: 내 송신(TX) 행 - 다크 레드/크림슨 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <padding
         android:bottom="0dp"

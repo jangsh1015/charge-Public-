@@ -45,7 +45,7 @@ public class RigNameList {
      */
     public RigName getRigNameByIndex(int index){
         if (index==-1||index>=rigList.size()){
-            //한국어판(0.93-kr4): 기본값은 IC-705 기준(CI-V 0xA4, 115200)
+            //한국어판: 기본값은 IC-705 기준(CI-V 0xA4, 115200)
             return new RigName("",0xA4,115200,0);
         }else {
             return rigList.get(index);

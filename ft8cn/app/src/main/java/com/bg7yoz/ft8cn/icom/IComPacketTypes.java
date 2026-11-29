@@ -378,6 +378,17 @@ public class IComPacketTypes {
             return readIntBigEndianData(data, 0x30) == 0;//0x30 error=0,failed error=0xffffffff
         }
 
+        /**
+         * 한국어판: 오류 코드. 0이면 성공, 0xffffffff이면 연결 실패,
+         * 그 밖의 값은 스트림 요청 거절(다른 세션이 사용 중)로 본다.
+         *
+         * @param data 0x50 패킷
+         * @return 오류 코드
+         */
+        public static int getError(byte[] data) {
+            return readIntBigEndianData(data, 0x30);
+        }
+
         public static boolean getIsConnected(byte[] data) {
             return data[0x40] == 0x00;
         }

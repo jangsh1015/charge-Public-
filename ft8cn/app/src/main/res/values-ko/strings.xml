@@ -364,6 +364,10 @@
     <string name="control_stream">제어 스트림</string>
     <string name="civ_stream">CI-V 스트림</string>
     <string name="audio_stream">오디오 스트림</string>
+    <string name="icom_stream_refused">무전기가 다른 연결을 쓰고 있습니다. 스트림을 다시 요청합니다…</string>
+    <string name="icom_stream_refused_give_up">무전기가 계속 스트림을 내주지 않습니다. 전원을 껐다 켜고 다시 연결해 주세요.</string>
+    <string name="icom_audio_retry">오디오가 들어오지 않아 무전기에 다시 요청합니다 (%1$d/%2$d)</string>
+    <string name="icom_audio_failed">오디오가 들어오지 않아 연결을 닫고 다시 연결합니다.</string>
     <string name="alc_high_alert">경고! ALC가 너무 높습니다.</string>
 
     <string name="swr_high_alert">경고! SWR이 너무 높습니다.</string>

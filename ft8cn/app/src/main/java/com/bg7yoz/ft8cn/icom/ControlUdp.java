@@ -8,6 +8,8 @@ package com.bg7yoz.ft8cn.icom;
 
 import android.util.Log;
 
+import com.bg7yoz.ft8cn.DiagLogger;
+
 import java.net.DatagramPacket;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -19,8 +21,6 @@ public class ControlUdp extends IcomUdpBase {
     //与采样率有关，每20ms发送的样本数12000/50=240=F0，实际字节数是（16bit），还要乘以2，也就是480字节
 
 
-    public Timer tokenTimer;//续订令牌的时钟
-
     public String userName;
     public String password;
     public String rigName = "";
@@ -31,6 +31,18 @@ public class ControlUdp extends IcomUdpBase {
     public boolean gotAuthOK = false;//token认证通过了
     public boolean isAuthenticated = false;//登录成功
     public boolean rigIsBusy = false;
+
+    //한국어판: 스트림(CI-V·오디오) 상태를 한 곳에 모아 둔다.
+    //  라디오는 한 번에 한 세션만 받아 주므로, 이전 세션이 남아 있으면 스트림 요청을 거절한다.
+    //  거절되면(0x50 오류·포트 0) 조용히 기다리는 대신 몇 번 다시 요청한다.
+    public boolean streamReady = false;//0x50으로 CI-V·오디오 포트를 받아 스트림을 열었다
+    public boolean streamRefused = false;//라디오가 스트림 요청을 거절했다(다른 세션 사용 중)
+    public int rigCivPort = 0;
+    public int rigAudioPort = 0;
+    private Timer streamRetryTimer;
+    private int streamRetryCount = 0;
+    private static final int STREAM_RETRY_MAX = 6;//최대 6번
+    private static final long STREAM_RETRY_PERIOD_MS = 1500;//1.5초 간격
 
     public IcomCivUdp civUdp;
     public AudioUdp audioUdp;
@@ -125,24 +137,112 @@ public class ControlUdp extends IcomUdpBase {
 
     /**
      * 处理电台回复我的参数。0x50数据包
+     * 한국어판: 오류 코드와 포트 값을 함께 본다.
+     *  - 라디오가 다른 세션을 붙들고 있으면 error!=0 또는 포트 0 으로 거절한다.
+     *    예전에는 그대로 포트 0 에 are-you-there 를 보내고 다시 시도하지 않아
+     *    'CI-V는 되는데 워터폴이 까만' 상태로 멈춰 있었다.
+     *  - 거절이면 잠시 뒤 conninfo(0x90)를 다시 보내 스트림을 다시 요청한다.
      *
      * @param data 0x50数据包
      */
     public void onReceiveStatusPacket(byte[] data) {
         //if (this.authDone) return;//6100会频繁激活0x50包
         if (IComPacketTypes.ControlPacket.getType(data) == 0x01) return;
-        if (IComPacketTypes.StatusPacket.getAuthOK(data)
-                && IComPacketTypes.StatusPacket.getIsConnected(data)) {//令牌认证成功，且处于连接状态
-            audioUdp.rigPort = IComPacketTypes.StatusPacket.getRigAudioPort(data);
-            audioUdp.rigIp = rigIp;
-            civUdp.rigPort = IComPacketTypes.StatusPacket.getRigCivPort(data);
-            civUdp.rigIp = rigIp;
-            Log.e(TAG, String.format("onReceiveStatusPacket: Status packet 0x50: civRigPort:%d,audioRigPort:%d"
-                    , civUdp.rigPort, audioUdp.rigPort));
-            //todo 6100与icom有差异
+
+        int error = IComPacketTypes.StatusPacket.getError(data);
+        boolean connected = IComPacketTypes.StatusPacket.getIsConnected(data);
+        int civPort = IComPacketTypes.StatusPacket.getRigCivPort(data);
+        int audioPort = IComPacketTypes.StatusPacket.getRigAudioPort(data);
+
+        if (!connected) {//라디오가 연결을 끊었다고 알린 경우
+            DiagLogger.log("WIFI", "라디오가 연결을 끊었습니다(0x50 disc=1)");
+            streamReady = false;
+        }
+
+        if (!connected || error != 0 || civPort == 0 || audioPort == 0) {
+            //다른 세션이 남아 있어 스트림을 내주지 않는 상태
+            streamRefused = true;
+            streamReady = false;
+            rigCivPort = 0;
+            rigAudioPort = 0;
+            DiagLogger.log("WIFI", String.format(
+                    "스트림 요청 거절: 오류=0x%08x, CI-V 포트=%d, 오디오 포트=%d (다른 세션 사용 중일 수 있음)"
+                    , error, civPort, audioPort));
+            scheduleStreamRetry();
+            if (onStreamEvents != null) {
+                onStreamEvents.OnStreamReady(false, 0, 0);
+            }
+            return;
+        }
+
+        rigCivPort = civPort;
+        rigAudioPort = audioPort;
+        audioUdp.rigPort = audioPort;
+        audioUdp.rigIp = rigIp;
+        civUdp.rigPort = civPort;
+        civUdp.rigIp = rigIp;
+        Log.e(TAG, String.format("onReceiveStatusPacket: Status packet 0x50: civRigPort:%d,audioRigPort:%d"
+                , civUdp.rigPort, audioUdp.rigPort));
+        DiagLogger.log("WIFI", String.format("스트림 준비 완료: CI-V 포트=%d, 오디오 포트=%d", civPort, audioPort));
+
+        streamRetryCount = 0;
+        stopTimer(streamRetryTimer);
+        streamRefused = false;
+        streamReady = true;
+        //todo 6100与icom有差异
+        //한국어판: 이미 열린 CI-V 스트림을 다시 협상하지 않는다(오디오 재요청 때 CI-V가 끊기지 않게)
+        if (civUdp != null && !civUdp.civOpened) {
             civUdp.startAreYouThereTimer();//civ端口启动连接电台
-            audioUdp.startAreYouThereTimer();//audio端口启动连接电台
-        }//else处理关闭连接？？？
+        }
+        audioUdp.startAreYouThereTimer();//audio端口启动连接电台
+        if (onStreamEvents != null) {
+            onStreamEvents.OnStreamReady(true, civPort, audioPort);
+        }
+    }
+
+    /**
+     * 한국어판: 스트림 요청이 거절됐을 때 잠시 뒤 다시 요청한다.
+     * 라디오가 이전 세션을 정리하면 그때 받아 준다.
+     */
+    private void scheduleStreamRetry() {
+        if (streamRetryCount >= STREAM_RETRY_MAX) {
+            DiagLogger.log("WIFI", "스트림 재요청을 그만둡니다(" + STREAM_RETRY_MAX + "회). 무전기 전원을 껐다 켜거나 잠시 뒤 다시 연결하세요");
+            if (onStreamEvents != null) {
+                onStreamEvents.OnStreamRefusedGaveUp();
+            }
+            return;
+        }
+        streamRetryCount++;
+        final int attempt = streamRetryCount;
+        stopTimer(streamRetryTimer);
+        streamRetryTimer = new Timer();
+        streamRetryTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                if (!streamOpened()) return;
+                DiagLogger.log("WIFI", String.format("스트림 다시 요청 %d/%d", attempt, STREAM_RETRY_MAX));
+                sendConnectionRequest();//0x90 conninfo 다시 보내기
+            }
+        }, STREAM_RETRY_PERIOD_MS);
+    }
+
+    /**
+     * 한국어판: 오디오 스트림을 새 포트로 다시 요청한다.
+     * 라디오가 이전 포트로 오디오를 보내고 있으면 워터폴이 까맣게 남는다.
+     * 포트를 새로 열고 conninfo(0x90)로 새 포트를 알린다.
+     *
+     * @return 새 오디오 포트. 실패하면 0
+     */
+    public int requestAudioStreamAgain() {
+        if (audioUdp == null || !isAuthenticated) return 0;
+        int port = audioUdp.reopenStream();
+        if (port == 0) {
+            DiagLogger.log("WIFI", "오디오 스트림을 다시 열지 못했습니다");
+            return 0;
+        }
+        DiagLogger.log("WIFI", "오디오 스트림 재요청: 새 로컬 포트 " + port);
+        sendConnectionRequest();
+        return port;
     }
 
     /**
@@ -200,6 +300,16 @@ public class ControlUdp extends IcomUdpBase {
     }
 
     /**
+     * 한국어판: 지금 바로 스트림(0x90 conninfo)을 다시 요청한다.
+     * 로그인은 됐는데 0x50(스트림 포트)이 오지 않을 때 쓴다.
+     */
+    public void requestStreamNow() {
+        if (!isAuthenticated || !streamOpened()) return;
+        DiagLogger.log("WIFI", "스트림 요청(0x90)을 다시 보냅니다");
+        sendConnectionRequest();
+    }
+
+    /**
      * 发送登录数据包0x80包
      */
     public void sendLoginPacket() {
@@ -231,14 +341,19 @@ public class ControlUdp extends IcomUdpBase {
     }
 
     public void closeAll() {
-        sendTrackedPacket(IComPacketTypes.TokenPacket.getTokenPacketData((short) 0
-                , localId, remoteId, IComPacketTypes.TOKEN_TYPE_DELETE, innerSeq, localToken, rigToken));
-        innerSeq++;
-        this.close();
-        civUdp.close();
-        audioUdp.stopTXAudio();
-        audioUdp.close();
-
-        civUdp.sendOpenClose(false);
+        stopTimer(streamRetryTimer);
+        if (streamOpened()) {
+            sendTrackedPacket(IComPacketTypes.TokenPacket.getTokenPacketData((short) 0
+                    , localId, remoteId, IComPacketTypes.TOKEN_TYPE_DELETE, innerSeq, localToken, rigToken));
+            innerSeq++;
+        }
+        this.close();//제어·핑·유휴·토큰 시계를 모두 멈추고 제어 소켓을 닫는다
+        if (civUdp != null) {
+            civUdp.close();
+        }
+        if (audioUdp != null) {
+            audioUdp.stopTXAudio();
+            audioUdp.close();
+        }
     }
 }

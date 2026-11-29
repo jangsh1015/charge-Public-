@@ -8,6 +8,7 @@ package com.bg7yoz.ft8cn.icom;
 
 import android.util.Log;
 
+import com.bg7yoz.ft8cn.DiagLogger;
 import com.bg7yoz.ft8cn.GeneralVariables;
 import com.bg7yoz.ft8cn.R;
 
@@ -56,6 +57,22 @@ public class IcomUdpBase {
         void OnUdpSendIOException(IcomUdpStyle style, IOException e);
 
         void OnLoginResponse(boolean authIsOK);
+
+        /**
+         * 한국어판: 라디오가 스트림(CI-V·오디오) 포트를 내줬는지 알린다.
+         *
+         * @param ok        포트를 받았으면 true
+         * @param civPort   라디오의 CI-V 포트
+         * @param audioPort 라디오의 오디오 포트
+         */
+        default void OnStreamReady(boolean ok, int civPort, int audioPort) {
+        }
+
+        /**
+         * 한국어판: 스트림 재요청을 여러 번 했는데도 라디오가 내주지 않을 때
+         */
+        default void OnStreamRefusedGaveUp() {
+        }
         //void OnWatchDogAlert(IcomUdpStyle style,boolean isAlerted);
     }
 
@@ -92,15 +109,24 @@ public class IcomUdpBase {
     private AreYouThereTimerTask areYouThereTask = null;
     public Timer pingTimer;
     public Timer idleTimer;//发送空数据包的时钟
+    public Timer tokenTimer;//한국어판: 토큰 갱신 시계(제어 스트림). 닫을 때 함께 멈춘다
 
 
+    /**
+     * 한국어판: 두 번 불러도 안전하다. 첫 번째 호출에서 스트림을 닫으면
+     * 두 번째 호출은 아무것도 하지 않는다. (연결이 겹칠 때 예외로 앱이 멈추던 문제)
+     */
     public void close() {
         onStreamEvents = null;//不用弹出网络异常的消息了
-        sendUntrackedPacket(IComPacketTypes.ControlPacket.toBytes(IComPacketTypes.CMD_DISCONNECT
-                , (short) 0, localId, remoteId));
+        boolean wasOpen = streamOpened();
         stopTimer(areYouThereTimer);
         stopTimer(pingTimer);
         stopTimer(idleTimer);
+        stopTimer(tokenTimer);
+        if (wasOpen) {//열려 있을 때만 '끊는다'는 패킷을 보낸다
+            sendUntrackedPacket(IComPacketTypes.ControlPacket.toBytes(IComPacketTypes.CMD_DISCONNECT
+                    , (short) 0, localId, remoteId));
+        }
         closeStream();
     }
 
@@ -113,6 +139,8 @@ public class IcomUdpBase {
                 udpClient.setActivated(false);
             } catch (SocketException e) {
                 e.printStackTrace();
+                //한국어판: UDP 스트림을 닫다 난 오류를 기록에 남긴다
+                DiagLogger.log("WIFI", "UDP 스트림 닫기 오류(" + getUdpStyle(udpStyle) + "): " + e.getMessage());
                 Log.e(TAG, "closeStream: " + e.getMessage());
             }
         }
@@ -149,10 +177,30 @@ public class IcomUdpBase {
             udpClient.setActivated(true);
             localPort = udpClient.getLocalPort();
             Log.d(TAG, "IcomUdpBase: Open udp local port:" + localPort);
+            DiagLogger.log("WIFI", String.format("%s UDP 포트 열기: 로컬 %d → %s:%d"
+                    , getUdpStyle(udpStyle), localPort, rigIp, rigPort));
         } catch (SocketException e) {
             e.printStackTrace();
+            //한국어판: UDP 포트를 열지 못한 이유를 기록에 남긴다
+            DiagLogger.log("WIFI", "UDP 포트 열기 실패(" + getUdpStyle(udpStyle) + "): " + e.getMessage());
             Log.e(TAG, "IcomUdpBase: Open udp failed:" + e.getMessage());
         }
+    }
+
+    /**
+     * 한국어판: 스트림을 닫았다가 새 포트로 다시 연다.
+     * 오디오 스트림이 들어오지 않을 때, 라디오가 이전 세션의 포트로 계속 보내고 있는 경우에
+     * 새 포트를 알려 주기 위해 쓴다. (새 포트는 conninfo 패킷으로 라디오에 다시 알린다)
+     *
+     * @return 새로 연 포트. 실패하면 0
+     */
+    public int reopenStream() {
+        stopTimer(areYouThereTimer);
+        stopTimer(pingTimer);
+        stopTimer(idleTimer);
+        closeStream();
+        openStream();
+        return streamOpened() ? localPort : 0;
     }
 
     /**
@@ -173,6 +221,8 @@ public class IcomUdpBase {
      * @param data 数据
      */
     public void onDataReceived(DatagramPacket packet, byte[] data) {
+        //한국어판: 어느 스트림이든 패킷이 오면 마지막 수신 시각을 갱신한다
+        lastReceivedTime = System.currentTimeMillis();
 
         //此处是对共性的数据接包做处理，不是共性的，可以在后续继承的类中override.
         switch (data.length) {
@@ -372,6 +422,7 @@ public class IcomUdpBase {
      * @param data 数据包
      */
     public synchronized void sendUntrackedPacket(byte[] data) {
+        if (udpClient == null || !udpClient.isActivated()) return;
         try {
             udpClient.sendData(data, rigIp, rigPort);
         } catch (UnknownHostException e) {
@@ -385,6 +436,7 @@ public class IcomUdpBase {
      * @param data 数据包
      */
     public synchronized void sendTrackedPacket(byte[] data) {
+        if (udpClient == null || !udpClient.isActivated()) return;
         try {
             lastSentTime = System.currentTimeMillis();
             System.arraycopy(IComPacketTypes.shortToBigEndian(trackedSeq), 0
@@ -423,12 +475,22 @@ public class IcomUdpBase {
      * 控制包0x10，类型0x03
      */
     public class AreYouThereTimerTask extends TimerTask {
+        private int tryCount = 0;
+        private boolean noReplyLogged = false;
+
         @Override
         public void run() {
             Log.d(TAG, String.format("Task,AreYouThereTimer: local port:%d,remote port %d", localPort, rigPort));
             sendUntrackedPacket(
                     IComPacketTypes.ControlPacket.toBytes(IComPacketTypes.CMD_ARE_YOU_THERE
                             , (short) 0, localId, 0));
+            //한국어판: 5초 동안 응답이 없으면 한 번만 기록한다
+            tryCount++;
+            if (!noReplyLogged && tryCount >= 10) {
+                noReplyLogged = true;
+                DiagLogger.log("WIFI", String.format("%s %s:%d 에서 응답이 없습니다(are-you-there %d회)"
+                        , getUdpStyle(udpStyle), rigIp, rigPort, tryCount));
+            }
         }
     }
 

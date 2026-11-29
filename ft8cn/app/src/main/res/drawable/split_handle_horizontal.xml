@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 한국어판(0.93-kr4): 태블릿 3분할 가로 경계선 손잡이(가운데 알약 모양) -->
+<!-- 한국어판: 태블릿 3분할 가로 경계선 손잡이(가운데 알약 모양) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:gravity="center">
         <shape android:shape="rectangle">

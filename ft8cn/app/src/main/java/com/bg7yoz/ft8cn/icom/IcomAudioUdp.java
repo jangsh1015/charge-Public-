@@ -7,6 +7,7 @@ package com.bg7yoz.ft8cn.icom;
 
 import android.util.Log;
 
+import com.bg7yoz.ft8cn.DiagLogger;
 import com.bg7yoz.ft8cn.GeneralVariables;
 
 import java.net.DatagramPacket;
@@ -17,6 +18,11 @@ import java.util.concurrent.ThreadPoolExecutor;
 
 public class IcomAudioUdp extends AudioUdp {
     private static final String TAG = "IcomAudioUdp";
+
+    //한국어판: 오디오가 마지막으로 들어온 시각.
+    //  워터폴이 까만 채로 남는 것을 감시하고, 일정 시간이 지나면 스트림을 다시 요청하는 데 쓴다.
+    public volatile long lastAudioTime = 0;
+    public volatile int audioPacketCount = 0;
 
 
     private final ExecutorService doTXThreadPool =Executors.newCachedThreadPool();
@@ -98,8 +104,34 @@ public class IcomAudioUdp extends AudioUdp {
         //接收到的是12000采样率的数据
         if (!IComPacketTypes.AudioPacket.isAudioPacket(data)) return;
         byte[] audioData = IComPacketTypes.AudioPacket.getAudioData(data);
+        lastAudioTime = System.currentTimeMillis();
+        audioPacketCount++;
+        if (audioPacketCount == 1) {//처음 들어온 것을 한 번만 기록한다
+            DiagLogger.log("WIFI", "오디오 수신 시작(로컬 포트 " + localPort + ")");
+        }
         if (onStreamEvents != null) {
             onStreamEvents.OnReceivedAudioData(audioData);
         }
+    }
+
+    /**
+     * 한국어판: 최근 한 번이라도 오디오가 들어왔는지
+     *
+     * @param withinMs 이 시간(밀리초) 안에 들어왔으면 true
+     * @return 오디오가 들어왔으면 true
+     */
+    public boolean hasAudio(long withinMs) {
+        if (lastAudioTime == 0) return false;
+        return System.currentTimeMillis() - lastAudioTime <= withinMs;
+    }
+
+    /**
+     * 한국어판: 이 세션에서 오디오를 한 번이라도 받았는지.
+     * 연결 초기의 공백과, 잘 듣다가 끊긴 공백을 다르게 판단하는 데 쓴다.
+     *
+     * @return 오디오를 받은 적이 있으면 true
+     */
+    public boolean hasHadAudio() {
+        return audioPacketCount > 0;
     }
 }

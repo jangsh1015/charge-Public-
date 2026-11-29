@@ -42,7 +42,7 @@ public class CallingListAdapter extends RecyclerView.Adapter<CallingListAdapter.
     private View.OnClickListener onItemClickListener;
 
     /**
-     * 한국어판(0.93-kr7): 목록 줄을 한 번 톡 눌렀을 때의 동작(원터치 호출·응답).
+     * 한국어판: 목록 줄을 한 번 톡 눌렀을 때의 동작(원터치 호출·응답).
      * 롱프레스 컨텍스트 메뉴는 그대로 두고, 짧은 탭만 이쪽으로 받는다.
      */
     public interface OnItemTapHandler {
@@ -194,13 +194,13 @@ public class CallingListAdapter extends RecyclerView.Adapter<CallingListAdapter.
         holder.isSyncFreq = mainViewModel.ft8TransmitSignal.isSynFrequency();//如果同频发射，就不显示呼叫接收者
 
         holder.callingUtcTextView.setText(UtcTimer.getTimeHHMMSS(holder.ft8Message.utcTime));
-        //한국어판(0.93-kr7): 한 번 톡 누르면 이 줄의 국을 바로 부르거나 응답한다
+        //한국어판: 한 번 톡 누르면 이 줄의 국을 바로 부르거나 응답한다
         holder.onItemTapHandler = onItemTapHandler;
         //时序，包括颜色,
         holder.callingListSequenceTextView.setText(holder.ft8Message.getSequence() == 0 ? "0" : "1");
         holder.isWeakSignalImageView.setVisibility(holder.ft8Message.isWeakSignal ? View.VISIBLE:View.INVISIBLE);
 
-        //한국어판(0.93-kr5): 행 색을 4개 시차가 아니라 뜻으로 나눈다.
+        //한국어판: 행 색을 4개 시차가 아니라 뜻으로 나눈다.
         //  내 송신(TX)=빨강, 나를 호출한 수신(RX)=핑크, CQ=초록, 그 밖의 교신=다크 네이비.
         applyRowStyle(holder);
 
@@ -307,7 +307,7 @@ public class CallingListAdapter extends RecyclerView.Adapter<CallingListAdapter.
     }
 
     /**
-     * 한국어판(0.93-kr5): 행 하나의 배경과 글씨 색을 한 번에 정한다.
+     * 한국어판: 행 하나의 배경과 글씨 색을 한 번에 정한다.
      * 아이폰 FT8-Improved·WSJT-X와 같은 결로 CQ=초록, 나를 호출한 수신=핑크,
      * 내 송신=빨강, 그 밖의 교신=다크 네이비를 쓴다.
      *
@@ -429,7 +429,7 @@ public class CallingListAdapter extends RecyclerView.Adapter<CallingListAdapter.
     }
 
     /**
-     * 한국어판(0.93-kr7): 목록 줄을 짧게 탭했을 때의 동작을 등록한다.
+     * 한국어판: 목록 줄을 짧게 탭했을 때의 동작을 등록한다.
      * (setOnItemClickListener 를 쓰는 화면은 예전처럼 그 리스너가 우선한다)
      *
      * @param onItemTapHandler 탭 처리기
@@ -453,11 +453,11 @@ public class CallingListAdapter extends RecyclerView.Adapter<CallingListAdapter.
         ShowMode showMode;
         boolean isSyncFreq;
         boolean otherBandIsQso = false;
-        //한국어판(0.93-kr5): 행 색에 맞춘 글씨 색
+        //한국어판: 행 색에 맞춘 글씨 색
         int rowPrimaryColor = 0;
         int rowSecondaryColor = 0;
         int rowAccentColor = 0;
-        //한국어판(0.93-kr7): 줄을 짧게 탭했을 때 부를 처리기(어댑터가 바인딩할 때 넣어 준다)
+        //한국어판: 줄을 짧게 탭했을 때 부를 처리기(어댑터가 바인딩할 때 넣어 준다)
         OnItemTapHandler onItemTapHandler;
 
 
@@ -495,7 +495,7 @@ public class CallingListAdapter extends RecyclerView.Adapter<CallingListAdapter.
             if (listener != null) {
                 itemView.setOnClickListener(listener);
             } else {
-                //한국어판(0.93-kr7): 짧은 탭 = 원터치 호출/응답. 롱프레스 메뉴는 그대로 동작한다.
+                //한국어판: 짧은 탭 = 원터치 호출/응답. 롱프레스 메뉴는 그대로 동작한다.
                 itemView.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {

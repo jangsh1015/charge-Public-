@@ -7,6 +7,7 @@ package com.bg7yoz.ft8cn.icom;
 
 import android.media.AudioTrack;
 
+import com.bg7yoz.ft8cn.DiagLogger;
 import com.bg7yoz.ft8cn.GeneralVariables;
 import com.bg7yoz.ft8cn.R;
 import com.bg7yoz.ft8cn.icom.IcomUdpBase.IcomUdpStyle;
@@ -53,6 +54,9 @@ public class XieGuWifiRig extends WifiRig{
 
             @Override
             public void OnUdpSendIOException(IcomUdpStyle style,IOException e) {
+                //한국어판: Wi-Fi 스트림 시간 초과·송신 오류를 기록에 남긴다
+                DiagLogger.log("WIFI", String.format("UDP %s 오류(X6100): %s"
+                        , IcomUdpBase.getUdpStyle(style), e == null ? "(없음)" : e.getMessage()));
                 ToastMessage.show(String.format(GeneralVariables.getStringFromResource(
                         R.string.network_exception),IcomUdpBase.getUdpStyle(style),e.getMessage()));
                 close();
@@ -60,6 +64,8 @@ public class XieGuWifiRig extends WifiRig{
 
             @Override
             public void OnLoginResponse(boolean authIsOK) {
+                //한국어판: 로그인 성공·실패를 기록에 남긴다
+                DiagLogger.log("WIFI", authIsOK ? "X6100 로그인 성공" : "X6100 로그인 실패(아이디·비밀번호 확인)");
                 if (authIsOK){
                     ToastMessage.show(GeneralVariables.getStringFromResource(R.string.login_succeed));
                 }else {

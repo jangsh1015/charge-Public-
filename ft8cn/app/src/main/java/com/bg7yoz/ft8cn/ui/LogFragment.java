@@ -74,9 +74,9 @@ public class LogFragment extends Fragment {
     private LogQSLAdapter logQSLAdapter;
     private boolean loading = false;//防止滑动触发多次查询
     private int lastItemPosition;
-    //한국어판(0.93-kr8): 목록을 마지막으로 읽은 때(밀리초). 화면을 연 직후 onResume 이 또 읽는 것을 막는다
+    //한국어판: 목록을 마지막으로 읽은 때(밀리초). 화면을 연 직후 onResume 이 또 읽는 것을 막는다
     private long lastQueryTimeMs = 0;
-    //한국어판(0.93-kr8): 새 교신이 저장됐다는 알림을 받으면 목록을 다시 읽는다(실시간 QSO 로그).
+    //한국어판: 새 교신이 저장됐다는 알림을 받으면 목록을 다시 읽는다(실시간 QSO 로그).
     //  여러 건이 잇따라 저장될 때는 마지막 한 번만 읽도록 조금 미룬다.
     private static final long LIVE_REFRESH_DELAY_MS = 250;
     //화면을 연 직후 onResume 이 목록을 또 읽지 않게 하는 여유 시간(ms)
@@ -90,7 +90,7 @@ public class LogFragment extends Fragment {
     };
     private ShareLogsProgressDialog dialog = null;//生成共享log的对话框
 
-    //한국어판(0.93-kr8): PSK Reporter 실시간 지도 주소(내 콜사인으로 내 신호를 받은 곳을 본다)
+    //한국어판: PSK Reporter 실시간 지도 주소(내 콜사인으로 내 신호를 받은 곳을 본다)
     private static final String PSK_REPORTER_MAP_URL
             = "https://pskreporter.info/pskmap.html?preset&callsign=%1$s&txrx=tx&timerange=86400";
 
@@ -137,7 +137,7 @@ public class LogFragment extends Fragment {
         binding.inputMycallEdit.setText(mainViewModel.queryKey);
         queryByCallsign(mainViewModel.queryKey, 0);
 
-        //한국어판(0.93-kr8): 새 교신이 저장될 때마다(DB 저장 알림) 목록을 바로 새로 고친다.
+        //한국어판: 새 교신이 저장될 때마다(DB 저장 알림) 목록을 바로 새로 고친다.
         //  태블릿 가로 '호출' 탭의 오른쪽 QSO 로그 패널은 앱을 켜 둔 동안 계속 살아 있으므로,
         //  이 관찰이 없으면 새 교신이 저장돼도 예전 목록이 그대로 남는다.
         mainViewModel.mutableQsoLogUpdated.observe(getViewLifecycleOwner(), new Observer<Integer>() {
@@ -219,7 +219,7 @@ public class LogFragment extends Fragment {
             }
         });
 
-        //한국어판(0.93-kr8): 예전 '지도(핀)' 버튼 자리는 [PSK] 버튼이다.
+        //한국어판: 예전 '지도(핀)' 버튼 자리는 [PSK] 버튼이다.
         //  내 콜사인·그리드를 보여 주고, PSK Reporter 지도와 내 교신 지도로 이어진다.
         //  콜사인은 누르는 순간 GeneralVariables.myCallsign 을 읽으므로,
         //  설정에서 콜사인을 바꾸면 버튼도 바뀐 콜사인을 그대로 따라간다.
@@ -240,7 +240,7 @@ public class LogFragment extends Fragment {
 
 
     /**
-     * 한국어판(0.93-kr9): 지금 검색 조건의 교신 기록을 ADIF 파일로 만들어 공유한다.
+     * 한국어판: 지금 검색 조건의 교신 기록을 ADIF 파일로 만들어 공유한다.
      * '그리드·PSK' 탭의 [ADIF 공유] 버튼이 이 화면에 그대로 맡기도록 열어 둔 길이다.
      */
     public void shareAdifFile() {
@@ -336,7 +336,7 @@ public class LogFragment extends Fragment {
      */
     @Override
     public boolean onContextItemSelected(@NonNull MenuItem item) {
-        //한국어판(0.93-kr6): 태블릿 가로 호출 탭 2분할에서는 QSO 로그 화면이 둘(패널·탭) 살아 있을 수 있다.
+        //한국어판: 태블릿 가로 호출 탭 2분할에서는 QSO 로그 화면이 둘(패널·탭) 살아 있을 수 있다.
         //  그래서 컨텍스트 메뉴도 자기 목록에서 나온 항목에만 반응하게 한다.
         if (!isMyListItemView(item.getActionView())) {
             return super.onContextItemSelected(item);
@@ -543,7 +543,7 @@ public class LogFragment extends Fragment {
 
 
     /**
-     * 한국어판(0.93-kr6): 이 항목 보기가 내 QSO 로그 목록에 속해 있는지 확인한다.
+     * 한국어판: 이 항목 보기가 내 QSO 로그 목록에 속해 있는지 확인한다.
      *
      * @param view 메뉴를 연 항목 보기
      * @return 내 목록의 항목이면 true
@@ -563,7 +563,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): 호출 탭 2분할의 QSO 로그 패널이 다시 보일 때 부른다.
+     * 한국어판: 호출 탭 2분할의 QSO 로그 패널이 다시 보일 때 부른다.
      * 다른 화면에서 검색어(호출부호)가 바뀌었을 수 있고, 숨어 있는 동안 새 교신이나 지운 기록이
      * 생겼을 수 있으므로 보일 때마다 지금 조건으로 목록을 한 번 다시 읽는다.
      */
@@ -573,7 +573,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): DB에 새 교신이 저장됐을 때(자동 교신 완료·웹 UI 업로드·공유 로그 가져오기)
+     * 한국어판: DB에 새 교신이 저장됐을 때(자동 교신 완료·웹 UI 업로드·공유 로그 가져오기)
      * 목록을 바로 다시 읽어 화면에 나타낸다. 화면에 보이지 않을 때는 읽지 않고,
      * 다시 보일 때 refreshLogPanel() 이 맞춘다.
      */
@@ -590,7 +590,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): 지금 검색 조건으로 목록을 처음(offset 0)부터 다시 읽는다.
+     * 한국어판: 지금 검색 조건으로 목록을 처음(offset 0)부터 다시 읽는다.
      * 로그 탭과 호출 탭 패널은 보기 방식(연락처/기록)을 함께 쓰므로 보기 방식도 맞춘다.
      */
     private void refreshLogList() {
@@ -604,7 +604,7 @@ public class LogFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        //한국어판(0.93-kr8): 앱을 다시 열거나 다른 화면에서 돌아오면 보고 있는 목록을 최신으로 맞춘다.
+        //한국어판: 앱을 다시 열거나 다른 화면에서 돌아오면 보고 있는 목록을 최신으로 맞춘다.
         //  화면을 처음 만들면서(onCreateView) 방금 읽었으면 건너뛴다.
         if (binding != null && !loading
                 && System.currentTimeMillis() - lastQueryTimeMs > JUST_OPENED_GRACE_MS) {
@@ -623,7 +623,7 @@ public class LogFragment extends Fragment {
             binding.logViewStyleimageButton.setImageResource(R.drawable.ic_baseline_assignment_ind_24);
             binding.logRecyclerView.setAdapter(logCallsignAdapter);
             logCallsignAdapter.notifyDataSetChanged();
-            //한국어판(0.93-kr8): [PSK] 버튼은 두 보기 모두에서 쓴다(예전 지도 버튼과 달리 숨기지 않는다)
+            //한국어판: [PSK] 버튼은 두 보기 모두에서 쓴다(예전 지도 버튼과 달리 숨기지 않는다)
         } else {
             binding.logViewStyleimageButton.setImageResource(R.drawable.ic_baseline_assignment_24);
             binding.logRecyclerView.setAdapter(logQSLAdapter);
@@ -682,7 +682,7 @@ public class LogFragment extends Fragment {
 
 
     /**
-     * 한국어판(0.93-kr8): [PSK] 버튼 - 내 콜사인·그리드를 보여 주고,
+     * 한국어판: [PSK] 버튼 - 내 콜사인·그리드를 보여 주고,
      * PSK Reporter 지도(내 신호를 받은 곳)와 내 교신 지도로 이어 준다.
      * 인터넷이 없는 IC-705 와이파이에 물려 있어도 안내만 하고 앱이 꺼지지 않는다.
      */
@@ -735,7 +735,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): 지금 설정된 내 콜사인. 설정에서 바꾸면 그 값을 그대로 쓴다.
+     * 한국어판: 지금 설정된 내 콜사인. 설정에서 바꾸면 그 값을 그대로 쓴다.
      *
      * @return 대문자 콜사인(없으면 빈 문자열)
      */
@@ -745,7 +745,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): PSK Reporter 지도를 브라우저로 연다.
+     * 한국어판: PSK Reporter 지도를 브라우저로 연다.
      * 브라우저가 없거나 열지 못해도 앱이 꺼지지 않게 예외를 잡는다.
      *
      * @param callsign 내 콜사인
@@ -761,7 +761,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): 내 교신 지도(GridTracker)를 연다. 예전 지도 버튼과 같은 화면이다.
+     * 한국어판: 내 교신 지도(GridTracker)를 연다. 예전 지도 버튼과 같은 화면이다.
      */
     private void openQsoMap() {
         try {
@@ -776,7 +776,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): 웹 주소를 브라우저로 연다. 실패하면 안내 창을 띄운다.
+     * 한국어판: 웹 주소를 브라우저로 연다. 실패하면 안내 창을 띄운다.
      *
      * @param url        열 주소
      * @param failMessage 열지 못했을 때 보여 줄 문구
@@ -792,7 +792,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): 지금 인터넷이 잡히는지 본다. (IC-705 와이파이는 인터넷이 없다)
+     * 한국어판: 지금 인터넷이 잡히는지 본다. (IC-705 와이파이는 인터넷이 없다)
      * 권한이 없거나 확인할 수 없으면 '있다'로 보아 열기를 막지 않는다.
      *
      * @return 인터넷이 잡히면 true
@@ -819,7 +819,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): 긴 안내 문구를 도움말 창으로 보여 준다(브라우저를 열지 못했을 때 등).
+     * 한국어판: 긴 안내 문구를 도움말 창으로 보여 준다(브라우저를 열지 못했을 때 등).
      *
      * @param message 보여 줄 문구
      */
@@ -836,7 +836,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): 문자열 리소스를 안전하게 읽는다.
+     * 한국어판: 문자열 리소스를 안전하게 읽는다.
      *
      * @param resId 문자열 리소스
      * @return 문자열(없으면 빈 문자열)
@@ -850,7 +850,7 @@ public class LogFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr8): null 을 빈 문자열로 바꾼다.
+     * 한국어판: null 을 빈 문자열로 바꾼다.
      *
      * @param value 값
      * @return 빈 문자열이거나 원래 문자열
@@ -905,7 +905,7 @@ public class LogFragment extends Fragment {
 
     @Override
     public void onDestroy() {
-        //한국어판(0.93-kr8): 미뤄 둔 목록 새로 고침이 화면이 사라진 뒤에 돌지 않게 지운다
+        //한국어판: 미뤄 둔 목록 새로 고침이 화면이 사라진 뒤에 돌지 않게 지운다
         liveRefreshHandler.removeCallbacks(liveRefreshRunnable);
         //判断生成共享log线程是否还在工作，如果还在工作，要销毁对话框，防止出现not attached to window manager错误
         if (Boolean.TRUE.equals(mainViewModel.mutableShareRunning.getValue())) {

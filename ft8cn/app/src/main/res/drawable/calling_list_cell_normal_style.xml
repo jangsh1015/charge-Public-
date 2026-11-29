@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 한국어판(0.93-kr5): 일반 교신 행 - 다크 네이비 -->
+<!-- 한국어판: 일반 교신 행 - 다크 네이비 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <padding
         android:bottom="0dp"

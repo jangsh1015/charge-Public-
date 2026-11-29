@@ -7,6 +7,7 @@ package com.bg7yoz.ft8cn.icom;
 
 import android.util.Log;
 
+import com.bg7yoz.ft8cn.DiagLogger;
 import com.bg7yoz.ft8cn.rigs.IcomRigConstant;
 
 import java.net.DatagramPacket;
@@ -18,6 +19,8 @@ public class IcomCivUdp extends IcomUdpBase{
     public byte civAddress=(byte)0xA4;
     public boolean supportTX=true;
     public short civSeq=0;
+    //한국어판: CI-V 스트림을 라디오와 열어 둔 상태인지
+    public boolean civOpened=false;
 
 
     private Timer openCivDataTimer;
@@ -34,6 +37,10 @@ public class IcomCivUdp extends IcomUdpBase{
         if (data.length == IComPacketTypes.CONTROL_SIZE) {
             if (IComPacketTypes.ControlPacket.getType(data) == IComPacketTypes.CMD_I_AM_READY) {
                 Log.d(TAG, "onDataReceived: civ I am ready!!");
+                if (!civOpened) {
+                    DiagLogger.log("WIFI", "CI-V 스트림 열기(로컬 포트 " + localPort + ")");
+                }
+                civOpened=true;
                 sendOpenClose(true);//打开连接
                 startIdleTimer();//打开发送空包时钟
                 startCivDataTimer();//启动civ看门狗
@@ -101,8 +108,11 @@ public class IcomCivUdp extends IcomUdpBase{
 
     @Override
     public void close() {
+        if (civOpened && streamOpened()) {//소켓을 닫기 전에 CI-V 스트림을 닫는다고 알린다
+            sendOpenClose(false);
+        }
+        civOpened=false;
         super.close();
-        sendOpenClose(false);
         stopTimer(openCivDataTimer);
         stopTimer(idleTimer);
 

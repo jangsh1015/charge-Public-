@@ -99,7 +99,7 @@ public class MyCallingFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr7): 나를 부른 국에 바로 응답한다(받은 단계에 맞춰 다음 메시지를 보낸다).
+     * 한국어판: 나를 부른 국에 바로 응답한다(받은 단계에 맞춰 다음 메시지를 보낸다).
      *
      * @param message 나를 부른 줄
      */
@@ -117,7 +117,7 @@ public class MyCallingFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr7): 이 줄을 한 번 톡 누르면 불러도 되는 줄인지 확인한다.
+     * 한국어판: 이 줄을 한 번 톡 누르면 불러도 되는 줄인지 확인한다.
      * 내 송신(TX) 줄, 콜사인이 없는 줄, 텔레메트리·자유문은 부르지 않는다.
      *
      * @param message 목록의 줄
@@ -135,7 +135,7 @@ public class MyCallingFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr7): 이 줄이 나를 부른 줄이고, 받은 단계를 알아볼 수 있으면 응답할 수 있다.
+     * 한국어판: 이 줄이 나를 부른 줄이고, 받은 단계를 알아볼 수 있으면 응답할 수 있다.
      * (끝내는 73/RR73/RRR은 응답하지 않고, 단계를 모르는 줄은 그냥 호출로 처리한다)
      */
     private boolean canReplyToMessage(Ft8Message message) {
@@ -148,7 +148,7 @@ public class MyCallingFragment extends Fragment {
     }
 
     /**
-     * 한국어판(0.93-kr7): 목록 줄을 한 번 톡 누르면 그 줄의 국을 바로 부르거나 응답한다.
+     * 한국어판: 목록 줄을 한 번 톡 누르면 그 줄의 국을 바로 부르거나 응답한다.
      * 핑크 줄(나를 부른 국)은 받은 단계에 맞춰 응답하고, 초록 줄(CQ)·다른 국은 바로 호출한다.
      *
      * @param position 목록에서의 위치
@@ -165,14 +165,14 @@ public class MyCallingFragment extends Fragment {
                 doCallNow(message);
             }
         } catch (Exception e) {
-            //한국어판(0.93-kr7): 태블릿 분할 화면 등 어떤 구성에서도 앱이 꺼지지 않게 한다
+            //한국어판: 태블릿 분할 화면 등 어떤 구성에서도 앱이 꺼지지 않게 한다
             Log.e(TAG, "원터치 호출 실패: " + e.getMessage(), e);
         }
     }
 
 
     /**
-     * 한국어판(0.93-kr4): 태블릿 3분할에서는 목록이 둘 이상 살아 있을 수 있으므로,
+     * 한국어판: 태블릿 3분할에서는 목록이 둘 이상 살아 있을 수 있으므로,
      * 컨텍스트 메뉴는 자가 목록에서 나온 항목에만 반응하게 한다.
      */
     private boolean isMyListItemView(View view) {
@@ -261,7 +261,7 @@ public class MyCallingFragment extends Fragment {
         mainViewModel.queryKey=callsign;//把呼号作为关键字提交
         NavController navController = Navigation.findNavController(requireActivity()
                 , R.id.fragmentContainerView);
-        //한국어판(0.93-kr9): 하단 'QSO 로그' 탭이 '그리드·PSK' 화면으로 바뀌었으므로,
+        //한국어판: 하단 'QSO 로그' 탭이 '그리드·PSK' 화면으로 바뀌었으므로,
         //  이 국의 교신 기록을 볼 때는 그 화면의 QSO 로그 목록을 바로 연다
         Bundle logArgs = new Bundle();
         logArgs.putBoolean("showLog", true);
@@ -288,7 +288,7 @@ public class MyCallingFragment extends Fragment {
         binding = FragmentMyCallingBinding.inflate(inflater, container, false);
 
         //当横屏时显示频谱图
-        //한국어판(0.93-kr4): 태블릿 3분할용 레이아웃(layout-sw600dp-land)에는 스펙트럼이 따로 없으므로 null 검사를 한다
+        //한국어판: 태블릿 3분할용 레이아웃(layout-sw600dp-land)에는 스펙트럼이 따로 없으므로 null 검사를 한다
         if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE
                 && binding.messageSpectrumView != null) {
             binding.messageSpectrumView.run(mainViewModel, this);
@@ -314,7 +314,7 @@ public class MyCallingFragment extends Fragment {
 
         //设置消息列表滑动，用于快速呼叫
         initRecyclerViewAction();
-        //한국어판(0.93-kr7): 줄을 한 번 톡 누르면 바로 호출·응답(롱프레스 메뉴는 그대로)
+        //한국어판: 줄을 한 번 톡 누르면 바로 호출·응답(롱프레스 메뉴는 그대로)
         transmitCallListAdapter.setOnItemTapHandler(new CallingListAdapter.OnItemTapHandler() {
             @Override
             public void onItemTap(int position) {

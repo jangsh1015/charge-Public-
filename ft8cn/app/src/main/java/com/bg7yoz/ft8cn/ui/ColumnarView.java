@@ -44,7 +44,7 @@ public class ColumnarView extends View {
     private int touch_x = -1;
     private Paint touchPaint;
     private int freq_hz=-1;
-    //한국어판(0.93-kr4): 막대마다 레벨에 맞는 색을 칠하기 위해 색을 따로 보관한다.
+    //한국어판: 막대마다 레벨에 맞는 색을 칠하기 위해 색을 따로 보관한다.
     private int[] barColors = new int[0];
 
     public void setBlockSpeed(int blockSpeed) {
@@ -129,7 +129,7 @@ public class ColumnarView extends View {
 
         lastBitMap= Bitmap.createBitmap(w,h, ARGB_8888);
         _canvas=new Canvas(lastBitMap);
-        //한국어판(0.93-kr4): 막대 색은 레벨별 색상표(SpectrumColorTable)로 칠한다.
+        //한국어판: 막대 색은 레벨별 색상표(SpectrumColorTable)로 칠한다.
         paint.setShader(null);
         linePaint = new Paint();
         linePaint.setColor(0xff990000);

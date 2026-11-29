@@ -24,144 +24,29 @@ Credits
 
 Korean edition changes
 
-  0.93-kr9
-   1. The spectrum three-pane view on a tablet in landscape is back to three panes:
-      spectrum | decode / call (TX). In 0.93-kr8 the bottom-right pane carried [Call] and
-      [QSO log] tabs, the height weights of the panes were mixed up (one pane used a
-      0.5 ratio while the other kept the old 50), so the top-right decode pane collapsed
-      to about 1% height and disappeared. The tabs are gone, and every time the three-pane view
-      opens the app sets the height ratio of the two panes again and checks that the decode
-      pane really got its share, restoring it if it collapsed.
-   2. The round purple tool buttons (full screen, frequency, volume, globe) that used to
-      follow you onto the Call, Grid/PSK and Settings screens now appear only on the
-      spectrum screen, so they no longer cover a list. If you leave full screen (hidden
-      bottom tabs) for another screen, the bottom tabs come back by themselves.
-   3. The bottom [QSO Logs] tab is now the [Grid / PSK] tab, so the bottom tabs no longer
-      overlap: Decode (two columns) / Call (calling + QSO log) / Spectrum (three panes) /
-      Grid / PSK (its own screen) / Settings.
-      - The top shows my call sign, my grid (6 characters, with the 4-character one too)
-        and the band/frequency in large type. If no call sign is set, an [Open settings]
-        button takes you straight to Settings.
-      - The PSK Reporter map (stations that reported receiving my signal in the last
-        24 hours) opens right inside the app. Without internet it shows a note and
-        [Retry], and [Open in browser] opens the map in the phone browser.
-      - [My QSO map], [QSO stats], [Share ADIF] and [QSO log] sit on one row. [QSO log]
-        switches this screen to the existing log list (search, filter, export and sharing
-        as before), so a phone does not lose the log features.
-   4. The app now asks for internet access so it can show the PSK Reporter map inside
-      the app. (It is a permission that is not prompted for at install time.)
-   5. A first-run preset fills in settings only once, and only where they are still empty.
-      - My call sign DS2YTO, my grid PM37uu
-      - ICOM network (RS-BA1): address 192.168.59.1, user name DS2YTO, connection mode Network
-      - No password is included. Enter it in Settings when you first connect.
-      Anything you have already set in Settings is kept and never overwritten.
+  0.93-kr1.1 (simple stable edition)
+   1. The whole UI and help texts are translated into Korean on top of the original
+      FT8CN 0.93. If the phone language is Korean the app follows it.
+      (English and Chinese UI are included as well.)
+   2. Intermittent CQ (periodic Auto CQ)
+      In Settings > Intermittent CQ you can choose the period (5-60 minutes) and how many
+      CQ transmissions to make at a time (1-5). The app sends CQ only a few times every
+      period and listens in between, which suits a porch or portable setup where heat and
+      battery life matter.
+   3. ICOM IC-705 Wi-Fi (network) connection stability
+      - Any previous session is closed cleanly and the app pauses briefly before connecting.
+      - If the radio refuses the streams, the app asks again every 1.5 seconds (up to 6 times).
+      - If CI-V works but the audio (waterfall) stays black, the audio stream is requested
+        again on a new port, and if that still fails the app reconnects once by itself.
+      - During an FT8 transmission (12.6-15 s) the radio lowers the received audio, which is
+        normal: the app now ignores an audio gap while transmitting and for 15 s after it.
+        (It used to close the connection by itself in mid-transmission.)
+   4. Stable bottom-tab switching
+      Decode, Call, Spectrum, Grid and Settings tabs are hidden and shown instead of being
+      thrown away and rebuilt, so no white blank screen or leftover view appears and later
+      switches are instant. Tab changes no longer pile up in the back stack.
+   5. On a tablet in landscape the screen is split into three panes:
+      spectrum/waterfall on the left, decode list at the top right and calling pane at the
+      bottom right, with draggable dividers. The sizes are kept after a restart.
 
-  0.93-kr8
-   1. On a tablet in landscape, the QSO log on the right of the Call tab now updates by itself
-      each time a contact completes (once 73 has been exchanged). Before, the list was read
-      only once when the app started, so later contacts never appeared.
-      Records uploaded through the web UI or imported from a shared log show up right away too.
-   2. The background of the QSO log panel on the Call tab now matches the QSO log tab.
-      Before, dark text sat on a dark background, so the area under the search bar looked black
-      and empty.
-   3. Coming back to the Call tab or reopening the app reads the right-hand QSO log once more,
-      so changes made while it was off screen (new or deleted records) are reflected as well.
-   4. The TX watchdog (the time limit on automatic transmission) now defaults to Ignore (no limit).
-      With auto answer or CQ left on, the app keeps transmitting until you stop it, with nothing
-      to set up. A time chosen in Settings is still used as it is, and a value left by the old
-      default (10 minutes) is read as Ignore as well.
-   5. The map (pin) button at the top of the QSO log screen is now a [PSK] button.
-      Tapping it shows my call sign and my grid locator (for example PM37uu).
-      [Open PSK Reporter] brings up a live map of the stations that reported receiving my signal
-      in the last 24 hours, and [My QSO map] opens the same map screen as before.
-      The call sign is read from Settings every time, so changing it there changes the button too.
-      On the IC-705 Wi-Fi (which has no internet) it only shows a note and the app does not close.
-   6. On a tablet in landscape, the spectrum three-pane view now has [Call] and [QSO log] tabs
-      above the bottom-right pane. One tap turns that pane into the QSO log, and the transmit
-      state and call target keep running while the log is shown. The log refreshes by itself
-      when a contact completes, and the tab you used last is remembered.
-
-  0.93-kr7
-   1. Tap a row once to call or answer that station right away. A pink row (a station
-      calling you) answers at the right step of the QSO, while a green CQ or any other
-      station is called at once, with the callsign filled into the Target box of the
-      Calling window. Long-press still opens the same menu as before.
-      (Your own TX rows and free-text/telemetry rows do not react to a tap.)
-   2. While you are sending CQ or auto-following CQs, a station calling you that only
-      appears in the deep decode is no longer missed, so the next slot does not send CQ
-      again. A slightly late decode is tolerated as well.
-   3. Tapping a row in the two-column or three-pane tablet view no longer crashes the app
-      when the screen has no calling page to switch to.
-   4. "Stop after N unanswered calls" now follows the configured count exactly.
-      - Slots that decoded late or only in the deep decode are counted as unanswered,
-        so the app no longer calls a station more times than the setting.
-      - The RR73 step also stops at the same count, and that station is excluded from
-        automatic re-calls for 30 minutes.
-      - When it gives up, the report record and interval CQ state are reset together and
-        the app returns to CQ (waiting).
-
-  0.93-kr6
-   1. On a tablet in landscape, the Decode tab now shows the decode list in two columns
-      (left and right), so twice as many stations fit on one screen. The narrow list inside
-      the three-pane view stays single-column.
-   2. On a tablet in landscape, the Call tab now opens the calling window on the left and
-      the QSO log on the right, side by side. Drag the divider to change the widths (30-70%);
-      the ratio is kept after a restart.
-   3. Tapping a station in the decode list to call it opens the same two-pane view.
-   4. The app reopens on the screen you left (decode only / call+log / spectrum three-pane or
-      spectrum only). The QSO log and Settings tabs remain full screen, and the Spectrum tab
-      remains the three-pane view.
-   5. The QSO log title bar now uses the same dark indigo tone as the decode and call lists.
-
-  0.93-kr5
-   1. No more endless repeats of the same message to the same station. After 'no reply for N'
-      (default 3) attempts of the same message, automatic calling stops and returns to CQ/idle
-      even while sending a signal report (R-11). Only an answer that moves the QSO forward
-      resets that counter. If the other station sends RR73/RRR, one final 73 is sent and the
-      QSO is closed (a 73/RR73/RRR message is never answered with a report).
-   2. Contact list colours now follow iPhone FT8-Improved / WSJT-X: CQ = dark green,
-      a reply addressed to me = dark pink, my own transmission (TX) = dark red,
-      everything else = dark navy. Dark rows with bright text replace the old bright blue.
-   3. The vertical bar graph above the waterfall is gone; the waterfall now fills the area
-      right below the ruler down to the bottom of the screen.
-   4. In the tablet landscape three-pane view the tool buttons (full screen, frequency,
-      volume, grid tracker) move to the bottom-right corner of the left waterfall pane
-      instead of covering the lists on the right.
-   5. In tablet landscape the bottom tabs choose the layout: [Spectrum] opens the three-pane
-      view (and pressing it again collapses to the spectrum alone), [Decode] opens only the
-      decode list, and [Calling] opens only the calling window. The last layout is remembered
-      after a restart.
-   6. A failed time sync now shows a short Korean message instead of the raw English
-      network error.
-
-  0.93-kr4
-   1. On a tablet held in landscape the screen is split into three panes:
-      spectrum/waterfall on the left, the decode list at the top right, and the calling
-      window at the bottom right. Drag the handle (pill) on either divider to resize,
-      and the sizes are remembered after the app restarts.
-      (spectrum 30-75%, decode 20-80%)
-   2. Softer spectrum colours: the noise background is a deep navy instead of bright blue,
-      while real signals stand out in cyan, yellow, orange and red.
-   3. Out-of-the-box settings for the IC-705: radio model ICOM IC-705 (CI-V A4),
-      115200 baud, SWR/ALC alarms on, and auto-call stops after 3 unanswered calls.
-      These are applied once on first launch; later changes are kept as they are.
-
-  0.93-kr3
-   1. When auto-follow gives up on a station for no reply, that callsign is excluded
-      from automatic re-calls for 30 minutes. (Tapping the callsign yourself, or the
-      station calling you first, works as before; after 30 minutes it can be called again.)
-   2. A fresh install now starts on 40m (7.074 MHz).
-
-  0.93-kr2
-   1. The About window is translated into Korean, with original/editor credits.
-   2. Chinese text in the radio model list and in some error messages is localized.
-   3. Interval CQ waiting time no longer counts toward the TX watchdog,
-      so automatic TX does not stop while waiting for the next CQ burst.
-   4. The speaker icon on the calling tab shows TX (red, blinking),
-      armed/waiting (orange) and off (X) states.
-
-  0.93-kr1
-   1. Full Korean UI and help texts.
-   2. Added intermittent CQ (periodic Auto CQ).
-
-Based on original FT8CN 0.93 (2025-01-04).
+  Based on the original FT8CN 0.93 (2025-01-04).

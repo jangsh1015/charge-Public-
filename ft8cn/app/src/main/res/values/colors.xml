@@ -66,7 +66,7 @@
     <color name="textview_none_color">#00FFFFFF</color>
     <color name="calling_list_isMyCall_color">#FF0202</color>
 
-    <!-- 한국어판(0.93-kr5): 교신 목록 색 - 다크 배경에 눈이 편하고 대비는 또렷하게 -->
+    <!-- 한국어판: 교신 목록 색 - 다크 배경에 눈이 편하고 대비는 또렷하게 -->
     <!--   CQ = 초록, 나를 호출한 수신 = 핑크, 내 송신(TX) = 빨강, 일반 = 다크 네이비 -->
     <color name="list_normal_bg_start_color">#FF1E293B</color>
     <color name="list_normal_bg_end_color">#FF162238</color>
@@ -207,12 +207,12 @@
     <color name="char_bar_15">#770A8F</color>
     <color name="char_bar_16">#61024D</color>
 
-    <!-- 한국어판(0.93-kr8): QSO 로그 목록의 바탕색.
+    <!-- 한국어판: QSO 로그 목록의 바탕색.
          QSO 로그 탭(창 바탕)과 같게 두어, 태블릿 호출 탭 2분할의 오른쪽 로그 패널에서도
          검은 바탕에 어두운 글씨가 묻히지 않고 목록이 선명하게 보이게 한다. -->
     <color name="log_panel_background">#FFFFFFFF</color>
 
-    <!-- 한국어판(0.93-kr8): 태블릿 3분할 [호출·송신] / [QSO 로그] 탭 글자색 -->
+    <!-- 한국어판: 태블릿 3분할 [호출·송신] / [QSO 로그] 탭 글자색 -->
     <color name="split_tab_text_selected">#FFFFFFFF</color>
     <color name="split_tab_text_normal">#B3FFFFFF</color>
 

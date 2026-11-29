@@ -8,6 +8,8 @@ package com.bg7yoz.ft8cn.icom;
 
 import android.util.Log;
 
+import com.bg7yoz.ft8cn.DiagLogger;
+
 import java.net.DatagramPacket;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -41,7 +43,15 @@ public class IcomControlUdp extends ControlUdp {
         rigIsBusy = IComPacketTypes.ConnInfoPacket.getBusy(data);
         rigName = IComPacketTypes.ConnInfoPacket.getRigName(data);
 
+        if (rigIsBusy) {
+            //한국어판: 라디오가 다른 세션이라 바쁘다고 알린 경우
+            DiagLogger.log("WIFI", "라디오가 사용 중(busy)이라고 알렸습니다. 이전 세션이 정리되기를 기다립니다");
+            return;
+        }
+
         if (!rigIsBusy) {//说明是第一次收到0x90数据包，要回复一个x090数据包
+            DiagLogger.log("WIFI", String.format("라디오 정보 수신: %s, CI-V 로컬 포트 %d, 오디오 로컬 포트 %d"
+                    , rigName, civUdp.localPort, audioUdp.localPort));
             sendTrackedPacket(
                     IComPacketTypes.ConnInfoPacket.connInfoPacketData(data, (short) 0
                             , localId, remoteId

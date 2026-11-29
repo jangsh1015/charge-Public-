@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 한국어판(0.93-kr5): 교신 목록의 열 제목 줄 - 다크 슬레이트 -->
+<!-- 한국어판: 교신 목록의 열 제목 줄 - 다크 슬레이트 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <padding
         android:bottom="0dp"
